@@ -1,22 +1,28 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/utils/api_constants.dart';
 import 'models/category_model.dart';
 import 'models/product_model.dart';
+import 'models/subcategory_model.dart';
 
 class CommerceRepo {
-  final Dio _dio = Dio(
-    BaseOptions(
-      baseUrl: ApiConstants.baseUrl,
-      connectTimeout: const Duration(seconds: 20),
-      receiveTimeout: const Duration(seconds: 20),
-    ),
-  );
+  final Dio _dio = ApiClient.dio;
 
   Future<List<CategoryModel>> getCategories() async {
     return _get(
       ApiConstants.categories,
       (e) => CategoryModel.fromJson(e),
+    );
+  }
+
+  // ملحوظة: /categories/{id}/subcategories بيرجع نفس الـ 2 subcategories
+  // لأي category (bug في الـ API)، فبنستخدم /subcategories?category={id}
+  Future<List<SubcategoryModel>> getSubcategories(String categoryId) async {
+    return _get(
+      ApiConstants.subcategories,
+      (e) => SubcategoryModel.fromJson(e),
+      query: {'category': categoryId},
     );
   }
 
@@ -38,11 +44,7 @@ class CommerceRepo {
       final List data = res.data['data'] ?? [];
       return data.map((e) => fromJson(e as Map<String, dynamic>)).toList();
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map && data['message'] != null) {
-        throw Exception(data['message'].toString());
-      }
-      throw Exception('Network error, please try again');
+      throw Exception(ApiClient.errorMessage(e));
     }
   }
 }

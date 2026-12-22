@@ -6,17 +6,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_styles.dart';
+import '../../common/widgets/main_header.dart';
 import '../data/commerce_repo.dart';
 import '../data/models/product_model.dart';
+import 'categories_tab.dart';
 import 'cubit/categories_cubit.dart';
 import 'cubit/categories_state.dart';
 import 'cubit/products_cubit.dart';
 import 'cubit/products_state.dart';
+import 'cubit/subcategories_cubit.dart';
 
-// الـ category اللي هنعرض منتجاتها مكان "Home Appliance"
-// Electronics = 6439d2d167d9aa4ca970649f ، Home = 6439d3e067d9aa4ca97064c3
+// الـ Home category مفيهاش منتجات في الـ API، فبنعرض Electronics
 const String _homeSectionCategoryId = '6439d2d167d9aa4ca970649f';
-const String _homeSectionTitle = 'Home Appliance';
+const String _homeSectionTitle = 'Electronics';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -26,30 +28,41 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const int _categoriesTabIndex = 1;
+
   int selectedIndex = 0;
 
-  final List<Widget> _tabs = const [
-    _HomeTab(),
-    Center(child: Text('Categories')),
-    Center(child: Text('Wishlist')),
-    Center(child: Text('Account')),
-  ];
+  // بيتعمل مرة واحدة مع الـ State، مش مع كل build
+  final CommerceRepo _repo = CommerceRepo();
+
+  void _openCategoriesTab() {
+    setState(() => selectedIndex = _categoriesTabIndex);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final repo = CommerceRepo();
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => CategoriesCubit(repo)..getCategories()),
+        // CategoriesCubit واحد بيستخدمه الـ Home tab والـ Categories tab
+        BlocProvider(create: (_) => CategoriesCubit(_repo)..getCategories()),
         BlocProvider(
-          create: (_) => ProductsCubit(repo)
+          create: (_) => ProductsCubit(_repo)
             ..getProducts(categoryId: _homeSectionCategoryId),
         ),
+        BlocProvider(create: (_) => SubcategoriesCubit(_repo)),
       ],
       child: Scaffold(
         backgroundColor: AppColors.white,
         body: SafeArea(
-          child: IndexedStack(index: selectedIndex, children: _tabs),
+          child: IndexedStack(
+            index: selectedIndex,
+            children: [
+              _HomeTab(onOpenCategories: _openCategoriesTab),
+              const CategoriesTab(),
+              const Center(child: Text('Wishlist')),
+              const Center(child: Text('Account')),
+            ],
+          ),
         ),
         bottomNavigationBar: _BottomNav(
           selectedIndex: selectedIndex,
@@ -124,7 +137,9 @@ class _BottomNav extends StatelessWidget {
 // Home tab
 // ---------------------------------------------------------------
 class _HomeTab extends StatelessWidget {
-  const _HomeTab();
+  final VoidCallback onOpenCategories;
+
+  const _HomeTab({required this.onOpenCategories});
 
   @override
   Widget build(BuildContext context) {
@@ -133,50 +148,13 @@ class _HomeTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Image.asset(
-            AppAssets.routeLogo,
-            height: 30.h,
-            color: AppColors.primary,
-          ),
-          SizedBox(height: 16.h),
-
-          // Search bar + cart
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: 50.h,
-                  padding: EdgeInsets.symmetric(horizontal: 14.w),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.primary),
-                    borderRadius: BorderRadius.circular(25.r),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.search, color: AppColors.primary, size: 24.sp),
-                      SizedBox(width: 10.w),
-                      Text('what do you search for?', style: AppStyles.hint),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(width: 8.w),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(
-                  Icons.shopping_cart_outlined,
-                  color: AppColors.primary,
-                  size: 28.sp,
-                ),
-              ),
-            ],
-          ),
+          const MainHeader(),
           SizedBox(height: 16.h),
 
           const _BannerSlider(),
           SizedBox(height: 20.h),
 
-          _SectionHeader(title: 'Categories', onViewAll: () {}),
+          _SectionHeader(title: 'Categories', onViewAll: onOpenCategories),
           SizedBox(height: 10.h),
 
           // Categories من الـ API
@@ -216,39 +194,48 @@ class _HomeTab extends StatelessWidget {
                   itemCount: categories.length,
                   itemBuilder: (context, index) {
                     final category = categories[index];
-                    return Column(
-                      children: [
-                        // Image takes the remaining height so the cell never overflows
-                        Expanded(
-                          child: AspectRatio(
-                            aspectRatio: 1,
-                            child: ClipOval(
-                              child: CachedNetworkImage(
-                                imageUrl: category.image,
-                                fit: BoxFit.cover,
-                                placeholder: (_, __) =>
-                                    Container(color: Colors.grey.shade200),
-                                errorWidget: (_, __, ___) => Container(
-                                  color: Colors.grey.shade200,
-                                  child:
-                                      const Icon(Icons.broken_image_outlined),
+                    // الضغط على category بيختارها ويفتح الـ Categories tab
+                    return InkWell(
+                      onTap: () {
+                        context
+                            .read<SubcategoriesCubit>()
+                            .getSubcategories(category.id);
+                        onOpenCategories();
+                      },
+                      child: Column(
+                        children: [
+                          // Image takes the remaining height so the cell never overflows
+                          Expanded(
+                            child: AspectRatio(
+                              aspectRatio: 1,
+                              child: ClipOval(
+                                child: CachedNetworkImage(
+                                  imageUrl: category.image,
+                                  fit: BoxFit.cover,
+                                  placeholder: (_, __) =>
+                                      Container(color: Colors.grey.shade200),
+                                  errorWidget: (_, __, ___) => Container(
+                                    color: Colors.grey.shade200,
+                                    child:
+                                        const Icon(Icons.broken_image_outlined),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        SizedBox(height: 6.h),
-                        Text(
-                          category.name,
-                          style: AppStyles.body.copyWith(
-                            fontSize: 12.sp,
-                            color: AppColors.primary,
+                          SizedBox(height: 6.h),
+                          Text(
+                            category.name,
+                            style: AppStyles.body.copyWith(
+                              fontSize: 12.sp,
+                              color: AppColors.primary,
+                            ),
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 2,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                        ],
+                      ),
                     );
                   },
                 );

@@ -55,7 +55,8 @@ class _LoginScreenState extends State<LoginScreen> {
         // listener: للحاجات اللي بتحصل مرة واحدة (toast, navigation)
         listener: (context, state) {
           if (state is AuthError) {
-            ToastUtils.showToast(context, message: state.message, isError: true);
+            ToastUtils.showToast(context,
+                message: state.message, isError: true);
           } else if (state is AuthSuccess) {
             ToastUtils.showToast(context, message: 'Login Successful!');
             Navigator.pushNamedAndRemoveUntil(
@@ -153,8 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text("Don't have an account? ",
-                                style: _labelStyle),
+                            Text("Don't have an account? ", style: _labelStyle),
                             InkWell(
                               onTap: () {
                                 Navigator.pushNamed(

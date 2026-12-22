@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_routes.dart';
+import '../../common/widgets/main_header.dart';
 
 class ProductListScreen extends StatelessWidget {
   const ProductListScreen({super.key});
@@ -16,57 +16,7 @@ class ProductListScreen extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
           child: Column(
             children: [
-              // Header Logo
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Image.asset(
-                  AppAssets.routeLogo,
-                  height: 30.h,
-                  color: AppColors.primary,
-                ),
-              ),
-              SizedBox(height: 16.h),
-
-              // Search Bar & Cart Icon
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 50.h,
-                      padding: EdgeInsets.symmetric(horizontal: 14.w),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.primary, width: 1),
-                        borderRadius: BorderRadius.circular(25.r),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.search,
-                              color: AppColors.primary, size: 24.sp),
-                          SizedBox(width: 10.w),
-                          Text(
-                            "what do you search for?",
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 14.sp,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 16.w),
-                  IconButton(
-                    onPressed: () {
-                      Navigator.pushNamed(context, AppRoutes.cartRoute);
-                    },
-                    icon: Icon(
-                      Icons.shopping_cart_outlined,
-                      color: AppColors.primary,
-                      size: 28.sp,
-                    ),
-                  ),
-                ],
-              ),
+              const MainHeader(),
               SizedBox(height: 16.h),
 
               // Product Grid
@@ -88,7 +38,7 @@ class ProductListScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(15.r),
                           border: Border.all(
-                            color: AppColors.primary.withOpacity(0.3),
+                            color: AppColors.primary.withValues(alpha: 0.3),
                             width: 2,
                           ),
                         ),
@@ -167,7 +117,7 @@ class ProductListScreen extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: 10.sp,
                                           color: AppColors.primary
-                                              .withOpacity(0.6),
+                                              .withValues(alpha: 0.6),
                                           decoration:
                                               TextDecoration.lineThrough,
                                         ),

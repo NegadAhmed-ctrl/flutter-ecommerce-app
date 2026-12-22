@@ -58,7 +58,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthError) {
-            ToastUtils.showToast(context, message: state.message, isError: true);
+            ToastUtils.showToast(context,
+                message: state.message, isError: true);
           } else if (state is AuthSuccess) {
             ToastUtils.showToast(
               context,

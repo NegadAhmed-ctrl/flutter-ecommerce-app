@@ -11,6 +11,7 @@ End of every stage:
 
 ## API facts (checked on 2026-12-22)
 - `GET /categories/{id}/subcategories` returns `_id`, `name`, `slug`, `category`. There is NO image.
+- (checked in Stage 2) `/categories/{id}/subcategories` returns the same 2 Men's Fashion subcategories for every id. `GET /subcategories?category={id}` returns the right ones (60 in total).
 - There are 10 categories, but the 50 products on page 1 (of 56) belong only to Men's Fashion, Women's Fashion and Electronics. Expect empty categories; show "No products yet".
 - `GET /products` returns at most 50 per page (56 total, 2 pages). Use `page` for the rest; `metadata.numberOfPages` gives the count.
 - Product also has: `images` (list), `sold`, `ratingsQuantity`, `quantity`, `subcategory` (list of objects with `_id`), `brand`. `priceAfterDiscount` is only on some products. There is no size field, and `availableColors` is only on some products.
