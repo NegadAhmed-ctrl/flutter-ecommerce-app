@@ -31,7 +31,7 @@ class AppIcons {
   static const IconData star = IconsaxPlusBold.star_1;
   static const IconData edit = IconsaxPlusLinear.edit_2;
   static const IconData logout = IconsaxPlusLinear.logout;
-  static const IconData arrowForward = IconsaxPlusLinear.arrow_right_1;
+  static const IconData arrowForward = IconsaxPlusLinear.arrow_right;
   static const IconData brokenImage = IconsaxPlusLinear.gallery_slash;
   static const IconData emptyBox = IconsaxPlusLinear.box;
   static const IconData brand = IconsaxPlusLinear.tag;

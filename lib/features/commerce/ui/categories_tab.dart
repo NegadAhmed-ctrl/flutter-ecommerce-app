@@ -1,3 +1,4 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -408,9 +409,12 @@ class _SubcategoryTile extends StatelessWidget {
           ),
           SizedBox(height: 6.h),
           Expanded(
-            child: Text(
+            // الاسم الطويل بيصغر لحد 8 بدل ما يتقطع
+            child: AutoSizeText(
               subcategory.name,
               maxLines: 2,
+              minFontSize: 8,
+              stepGranularity: 0.5,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               style: AppStyles.body.copyWith(fontSize: 12.sp, height: 1.2),

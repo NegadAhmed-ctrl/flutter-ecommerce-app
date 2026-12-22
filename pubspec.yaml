@@ -17,7 +17,6 @@ dependencies:
   dio: ^5.7.0
   shared_preferences: ^2.3.2
   cached_network_image: ^4.0.3
-  google_fonts: ^8.2.1
   iconsax_plus: ^1.0.0
 dev_dependencies:
   flutter_test:
@@ -29,3 +28,13 @@ flutter:
 
   assets:
     - assets/images/
+  # Poppins بالأوزان المستخدمة بس (400, 500, bold) - رخصة OFL في assets/fonts/OFL.txt
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700

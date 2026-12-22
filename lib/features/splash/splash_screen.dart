@@ -37,6 +37,7 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Image.asset(
           AppAssets.routeLogo,
           width: 200.w,
+          color: AppColors.white,
         ),
       ),
     );

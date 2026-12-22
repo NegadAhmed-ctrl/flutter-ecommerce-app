@@ -6,6 +6,7 @@ import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_routes.dart';
 import '../../../core/utils/app_styles.dart';
+import 'cart_icon_button.dart';
 
 /// Logo + search field + cart icon.
 /// بيستخدم في Home و Categories و Product list و Wishlist.
@@ -59,14 +60,8 @@ class MainHeader extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: 12.w),
-            IconButton(
-              onPressed: () =>
-                  Navigator.pushNamed(context, AppRoutes.cartRoute),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-              icon: Icon(AppIcons.cart, color: AppColors.primary, size: 28.sp),
-            ),
+            SizedBox(width: 4.w),
+            const CartIconButton(),
           ],
         ),
       ],

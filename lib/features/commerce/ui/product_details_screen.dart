@@ -195,7 +195,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               child: Row(
                 children: [
-                  Flexible(
+                  // حد أقصى للعرض: لو الإجمالي كبير يصغر (FittedBox) بدل ما يضغط الزرار
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 150.w),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -214,48 +216,50 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                   ),
                   SizedBox(width: 16.w),
-                  SizedBox(
-                    width: 240.w,
-                    height: 48.h,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: EdgeInsets.symmetric(horizontal: 12.w),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20.r),
+                  // الزرار بياخد باقي العرض لحد هامش الـ 16 (حوالي 270 في Figma)
+                  Expanded(
+                    child: SizedBox(
+                      height: 48.h,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          padding: EdgeInsets.symmetric(horizontal: 12.w),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20.r),
+                          ),
                         ),
-                      ),
-                      // الزرار مقفول لحد ما الـ request يخلص
-                      onPressed: isAdding ? null : _addToCart,
-                      child: isAdding
-                          ? SizedBox(
-                              width: 22.r,
-                              height: 22.r,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.white,
-                              ),
-                            )
-                          : FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    AppIcons.addToCart,
-                                    color: AppColors.white,
-                                    size: 24.sp,
-                                  ),
-                                  SizedBox(width: 12.w),
-                                  Text(
-                                    'Add to cart',
-                                    style: AppStyles.button.copyWith(
+                        // الزرار مقفول لحد ما الـ request يخلص
+                        onPressed: isAdding ? null : _addToCart,
+                        child: isAdding
+                            ? SizedBox(
+                                width: 22.r,
+                                height: 22.r,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.white,
+                                ),
+                              )
+                            : FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      AppIcons.addToCart,
                                       color: AppColors.white,
+                                      size: 24.sp,
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 12.w),
+                                    Text(
+                                      'Add to cart',
+                                      style: AppStyles.button.copyWith(
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
+                      ),
                     ),
                   ),
                 ],

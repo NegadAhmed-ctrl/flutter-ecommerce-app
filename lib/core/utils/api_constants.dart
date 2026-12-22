@@ -8,4 +8,8 @@ class ApiConstants {
   static const String cart = '/cart';
   static const String wishlist = '/wishlist';
   static const String updateMe = '/users/updateMe';
+
+  /// فولدر صور المنتجات: /wishlist بيرجع images أسماء ملفات من غير الرابط
+  static const String productImagesUrl =
+      'https://ecommerce.routemisr.com/Route-Academy-products/';
 }

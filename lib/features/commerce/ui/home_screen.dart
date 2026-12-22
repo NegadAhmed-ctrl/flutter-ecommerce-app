@@ -358,6 +358,13 @@ class _SectionHeader extends StatelessWidget {
         Expanded(child: Text(title, style: AppStyles.sectionTitle)),
         TextButton(
           onPressed: onViewAll,
+          // من غير padding عشان النص يقف على الـ margin
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: Size(48.w, 32.h),
+            alignment: Alignment.centerRight,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
           child: Text(
             'view all',
             style: AppStyles.body.copyWith(color: AppColors.textDark),

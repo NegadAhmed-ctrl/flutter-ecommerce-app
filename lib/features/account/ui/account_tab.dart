@@ -50,16 +50,18 @@ class AccountTab extends StatelessWidget {
                   color: AppColors.primary,
                 ),
                 SizedBox(height: 24.h),
+                // لو الاسم أو الإيميل مش محفوظين: "Welcome" لوحدها ومن غير سطر الإيميل
                 Text(
-                  'Welcome, ${_orNotAvailable(name)}',
+                  (name == null || name.isEmpty) ? 'Welcome' : 'Welcome, $name',
                   style: AppStyles.sectionTitle,
                 ),
-                Text(
-                  _orNotAvailable(email),
-                  style: AppStyles.body.copyWith(
-                    color: AppColors.textDark.withValues(alpha: 0.6),
+                if (email != null && email.isNotEmpty)
+                  Text(
+                    email,
+                    style: AppStyles.body.copyWith(
+                      color: AppColors.textDark.withValues(alpha: 0.6),
+                    ),
                   ),
-                ),
                 if (isLoading) ...[
                   SizedBox(height: 8.h),
                   const LinearProgressIndicator(color: AppColors.primary),

@@ -53,6 +53,10 @@ class ProductListScreen extends StatelessWidget {
                       color: AppColors.primary,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
+                      // من غير مساحة الـ 48 عشان السهم يبدأ من الـ margin
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                     ),
                     SizedBox(width: 8.w),
                     Expanded(

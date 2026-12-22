@@ -105,17 +105,27 @@ class ProductCard extends StatelessWidget {
                   SizedBox(height: 4.h),
                   Row(
                     children: [
-                      Flexible(
-                        child: Text(
-                          'Review (${product.ratingsAverage})',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppStyles.body.copyWith(fontSize: 12.sp),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Review (${product.ratingsAverage})',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppStyles.body.copyWith(fontSize: 12.sp),
+                              ),
+                            ),
+                            SizedBox(width: 4.w),
+                            Icon(
+                              AppIcons.star,
+                              color: Colors.amber,
+                              size: 16.sp,
+                            ),
+                          ],
                         ),
                       ),
                       SizedBox(width: 4.w),
-                      Icon(AppIcons.star, color: Colors.amber, size: 16.sp),
-                      const Spacer(),
                       InkWell(
                         onTap: onAddTap,
                         customBorder: const CircleBorder(),

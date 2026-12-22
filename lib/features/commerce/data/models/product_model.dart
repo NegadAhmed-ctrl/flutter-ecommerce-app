@@ -1,3 +1,5 @@
+import '../../../../core/utils/api_constants.dart';
+
 class ProductModel {
   final String id;
   final String title;
@@ -42,6 +44,12 @@ class ProductModel {
   /// صور الـ slider، ولو مفيش images نستخدم الـ cover
   List<String> get galleryImages => images.isNotEmpty ? images : [imageCover];
 
+  /// /wishlist بيرجع "1680400287765-1.jpeg" بدل الرابط الكامل
+  static String _fullImageUrl(String image) {
+    if (image.isEmpty || image.startsWith('http')) return image;
+    return '${ApiConstants.productImagesUrl}$image';
+  }
+
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     final List subcategories = json['subcategory'] ?? [];
     final List images = json['images'] ?? [];
@@ -52,7 +60,7 @@ class ProductModel {
       price: json['price'] ?? 0,
       priceAfterDiscount: json['priceAfterDiscount'],
       imageCover: json['imageCover'] ?? '',
-      images: images.map((e) => e.toString()).toList(),
+      images: images.map((e) => _fullImageUrl(e.toString())).toList(),
       ratingsAverage: (json['ratingsAverage'] ?? 0).toDouble(),
       ratingsQuantity: (json['ratingsQuantity'] ?? 0).toInt(),
       sold: (json['sold'] ?? 0).toInt(),

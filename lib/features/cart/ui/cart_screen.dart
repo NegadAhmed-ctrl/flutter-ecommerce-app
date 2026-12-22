@@ -151,7 +151,7 @@ class _CartItemCard extends StatelessWidget {
   }
 }
 
-/// السعر بعد الخصم، وتحته القديم مشطوب لو فيه خصم
+/// السعر بعد الخصم، وجنبه القديم مشطوب لو المساحة تكفي (وإلا بينزل تحته)
 class _PriceColumn extends StatelessWidget {
   final num price;
   final num? oldPrice;
@@ -160,18 +160,14 @@ class _PriceColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.bottomLeft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (oldPrice != null)
-            Text(AppFormatters.price(oldPrice!), style: AppStyles.oldPrice),
-          Text(AppFormatters.price(price), style: AppStyles.sectionTitle),
-        ],
-      ),
+    return Wrap(
+      spacing: 8.w,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(AppFormatters.price(price), style: AppStyles.sectionTitle),
+        if (oldPrice != null)
+          Text(AppFormatters.price(oldPrice!), style: AppStyles.oldPrice),
+      ],
     );
   }
 }
@@ -187,7 +183,9 @@ class _CheckoutBar extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       child: Row(
         children: [
-          Flexible(
+          // حد أقصى للعرض: لو الإجمالي كبير يصغر (FittedBox) بدل ما يضغط الزرار
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 150.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -207,35 +205,38 @@ class _CheckoutBar extends StatelessWidget {
             ),
           ),
           SizedBox(width: 16.w),
-          SizedBox(
-            width: 240.w,
-            height: 48.h,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                padding: EdgeInsets.symmetric(horizontal: 12.w),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20.r),
+          // الزرار بياخد باقي العرض لحد هامش الـ 16 (حوالي 270 في Figma)
+          Expanded(
+            child: SizedBox(
+              height: 48.h,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: EdgeInsets.symmetric(horizontal: 12.w),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
                 ),
-              ),
-              onPressed: () =>
-                  ToastUtils.showToast(context, message: 'Coming soon'),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Check Out',
-                      style: AppStyles.button.copyWith(color: AppColors.white),
-                    ),
-                    SizedBox(width: 12.w),
-                    Icon(
-                      AppIcons.arrowForward,
-                      color: AppColors.white,
-                      size: 24.sp,
-                    ),
-                  ],
+                onPressed: () =>
+                    ToastUtils.showToast(context, message: 'Coming soon'),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Check Out',
+                        style:
+                            AppStyles.button.copyWith(color: AppColors.white),
+                      ),
+                      SizedBox(width: 12.w),
+                      Icon(
+                        AppIcons.arrowForward,
+                        color: AppColors.white,
+                        size: 24.sp,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

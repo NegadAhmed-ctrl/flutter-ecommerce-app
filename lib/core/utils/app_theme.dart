@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
+import 'app_styles.dart';
 
 class AppTheme {
   static ThemeData lightTheme = ThemeData(
@@ -8,7 +8,7 @@ class AppTheme {
     scaffoldBackgroundColor: AppColors.background,
     colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
     // أي Text مش محدد له style هياخد Poppins
-    textTheme: GoogleFonts.poppinsTextTheme(),
+    fontFamily: AppStyles.fontFamily,
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.background,
       elevation: 0,
