@@ -249,8 +249,10 @@ class _HomeTab extends StatelessWidget {
                   padding: side,
                   itemCount: state.products.length,
                   separatorBuilder: (_, __) => SizedBox(width: 16.w),
-                  itemBuilder: (context, index) =>
-                      _HomeProductCard(product: state.products[index]),
+                  itemBuilder: (context, index) => _HomeProductCard(
+                    key: ValueKey(state.products[index].id),
+                    product: state.products[index],
+                  ),
                 );
               },
             ),
@@ -379,7 +381,7 @@ class _SectionHeader extends StatelessWidget {
 class _HomeProductCard extends StatelessWidget {
   final ProductModel product;
 
-  const _HomeProductCard({required this.product});
+  const _HomeProductCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {

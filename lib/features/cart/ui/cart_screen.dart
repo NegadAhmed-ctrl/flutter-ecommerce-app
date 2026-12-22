@@ -58,6 +58,7 @@ class CartScreen extends StatelessWidget {
                     itemCount: state.cart.items.length,
                     separatorBuilder: (_, __) => SizedBox(height: 16.h),
                     itemBuilder: (context, index) => _CartItemCard(
+                      key: ValueKey(state.cart.items[index].productId),
                       item: state.cart.items[index],
                       enabled: !state.isUpdating,
                     ),
@@ -91,7 +92,11 @@ class _CartItemCard extends StatelessWidget {
   final CartItemModel item;
   final bool enabled;
 
-  const _CartItemCard({required this.item, required this.enabled});
+  const _CartItemCard({
+    super.key,
+    required this.item,
+    required this.enabled,
+  });
 
   @override
   Widget build(BuildContext context) {

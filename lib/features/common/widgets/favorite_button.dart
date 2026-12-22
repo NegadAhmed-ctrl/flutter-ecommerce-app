@@ -25,8 +25,12 @@ class FavoriteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // BlocSelector: بيعمل rebuild بس لما قيمة القلب ده تتغير
+    // BlocSelector: بيعمل rebuild بس لما قيمة القلب ده تتغير.
+    // الـ key مهم: BlocSelector بيحفظ آخر قيمة في الـ State بتاعه، ومش بيحسبها
+    // تاني لما الـ widget يتعمله update بمنتج تاني في نفس المكان (زي نتايج
+    // الـ Search لما تتغير). ValueKey بالـ id بيعمل State جديد لكل منتج.
     return BlocSelector<WishlistCubit, WishlistState, bool>(
+      key: ValueKey(product.id),
       selector: (state) =>
           state is WishlistSuccess && state.ids.contains(product.id),
       builder: (context, isFavorite) {

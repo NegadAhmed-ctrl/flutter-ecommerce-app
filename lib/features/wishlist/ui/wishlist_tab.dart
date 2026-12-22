@@ -47,7 +47,10 @@ class WishlistTab extends StatelessWidget {
                   itemCount: state.products.length,
                   separatorBuilder: (_, __) => SizedBox(height: 16.h),
                   itemBuilder: (context, index) =>
-                      _WishlistItemCard(product: state.products[index]),
+                      _WishlistItemCard(
+                        key: ValueKey(state.products[index].id),
+                        product: state.products[index],
+                      ),
                 );
               },
             ),
@@ -61,7 +64,7 @@ class WishlistTab extends StatelessWidget {
 class _WishlistItemCard extends StatelessWidget {
   final ProductModel product;
 
-  const _WishlistItemCard({required this.product});
+  const _WishlistItemCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {

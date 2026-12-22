@@ -96,6 +96,7 @@ class SearchScreen extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final product = state.results[index];
                       return ProductCard(
+                        key: ValueKey(product.id),
                         product: product,
                         onAddTap: () => addToCartWithToast(context, product.id),
                         onTap: () => Navigator.push(
