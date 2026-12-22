@@ -15,6 +15,7 @@ import 'cubit/categories_state.dart';
 import 'cubit/products_cubit.dart';
 import 'cubit/products_state.dart';
 import 'cubit/subcategories_cubit.dart';
+import 'product_details_screen.dart';
 
 // الـ Home category مفيهاش منتجات في الـ API، فبنعرض Electronics
 const String _homeSectionCategoryId = '6439d2d167d9aa4ca970649f';
@@ -286,8 +287,20 @@ class _HomeTab extends StatelessWidget {
                   scrollDirection: Axis.horizontal,
                   itemCount: products.length,
                   separatorBuilder: (_, __) => SizedBox(width: 12.w),
-                  itemBuilder: (context, index) =>
-                      _ProductCard(product: products[index]),
+                  itemBuilder: (context, index) {
+                    final product = products[index];
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(15.r),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ProductDetailsScreen(product: product),
+                        ),
+                      ),
+                      child: _ProductCard(product: product),
+                    );
+                  },
                 );
               },
             ),

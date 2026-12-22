@@ -1,175 +1,162 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../core/utils/app_colors.dart';
-import '../../../core/utils/app_routes.dart';
+import '../../../core/utils/app_styles.dart';
+import '../../common/utils/main_error_widget.dart';
+import '../../common/utils/main_loading_widget.dart';
 import '../../common/widgets/main_header.dart';
+import '../../common/widgets/product_card.dart';
+import '../data/commerce_repo.dart';
+import '../data/models/product_model.dart';
+import 'cubit/products_cubit.dart';
+import 'cubit/products_state.dart';
+import 'product_details_screen.dart';
 
 class ProductListScreen extends StatelessWidget {
-  const ProductListScreen({super.key});
+  final String categoryId;
+
+  /// null = كل منتجات الـ category (زرار "Shop Now")
+  final String? subcategoryId;
+  final String title;
+
+  const ProductListScreen({
+    super.key,
+    required this.categoryId,
+    this.subcategoryId,
+    required this.title,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          child: Column(
-            children: [
-              const MainHeader(),
-              SizedBox(height: 16.h),
-
-              // Product Grid
-              Expanded(
-                child: GridView.builder(
-                  itemCount: 6,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 16.w,
-                    mainAxisSpacing: 16.h,
-                    childAspectRatio: 0.7,
-                  ),
-                  itemBuilder: (context, index) {
-                    return InkWell(
-                      onTap: () {
-                        Navigator.pushNamed(context, AppRoutes.productRoute);
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15.r),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.3),
-                            width: 2,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Product Image & Favorite Button
-                            Expanded(
-                              child: Stack(
-                                children: [
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.vertical(
-                                        top: Radius.circular(13.r),
-                                      ),
-                                      color: Colors.grey.shade200,
-                                      // backgroundImage: AssetImage('...'),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 8.h,
-                                    right: 8.w,
-                                    child: CircleAvatar(
-                                      radius: 16.r,
-                                      backgroundColor: Colors.white,
-                                      child: Icon(
-                                        Icons.favorite_border,
-                                        color: AppColors.primary,
-                                        size: 18.sp,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Product Details
-                            Padding(
-                              padding: EdgeInsets.all(8.r),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Nike Air Jordan",
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.primary,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    "Nike shoes flexible for wo...",
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      color: AppColors.primary,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  SizedBox(height: 6.h),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        "EGP 1,200",
-                                        style: TextStyle(
-                                          fontSize: 12.sp,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                      SizedBox(width: 8.w),
-                                      Text(
-                                        "2,000 EGP",
-                                        style: TextStyle(
-                                          fontSize: 10.sp,
-                                          color: AppColors.primary
-                                              .withValues(alpha: 0.6),
-                                          decoration:
-                                              TextDecoration.lineThrough,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: 6.h),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            "Review (4.6)",
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              color: AppColors.primary,
-                                            ),
-                                          ),
-                                          SizedBox(width: 4.w),
-                                          Icon(
-                                            Icons.star,
-                                            color: Colors.amber,
-                                            size: 16.sp,
-                                          ),
-                                        ],
-                                      ),
-                                      CircleAvatar(
-                                        radius: 14.r,
-                                        backgroundColor: AppColors.primary,
-                                        child: Icon(
-                                          Icons.add,
-                                          color: Colors.white,
-                                          size: 18.sp,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+    return BlocProvider(
+      create: (_) =>
+          ProductsCubit(CommerceRepo())..getProducts(categoryId: categoryId),
+      child: Scaffold(
+        backgroundColor: AppColors.white,
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const MainHeader(),
+                SizedBox(height: 8.h),
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.arrow_back),
+                      color: AppColors.primary,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppStyles.subtitle,
                       ),
-                    );
-                  },
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                SizedBox(height: 12.h),
+                Expanded(
+                  child: BlocBuilder<ProductsCubit, ProductsState>(
+                    builder: (context, state) {
+                      if (state is ProductsError) {
+                        return MainErrorWidget(
+                          message: state.message,
+                          onRetry: () => context
+                              .read<ProductsCubit>()
+                              .getProducts(categoryId: categoryId),
+                        );
+                      }
+                      if (state is! ProductsSuccess) {
+                        return const MainLoadingWidget();
+                      }
+                      final products = _filter(state.products);
+                      if (products.isEmpty) {
+                        return const _EmptyProducts();
+                      }
+                      return GridView.builder(
+                        itemCount: products.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 16.w,
+                          mainAxisSpacing: 16.h,
+                          mainAxisExtent: 237.h,
+                        ),
+                        itemBuilder: (context, index) {
+                          final product = products[index];
+                          return ProductCard(
+                            product: product,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    ProductDetailsScreen(product: product),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  // الـ API بيفلتر بالـ category بس، فالـ subcategory بنفلترها هنا
+  List<ProductModel> _filter(List<ProductModel> products) {
+    final id = subcategoryId;
+    if (id == null) return products;
+    return products.where((p) => p.subcategoryIds.contains(id)).toList();
+  }
+}
+
+class _EmptyProducts extends StatelessWidget {
+  const _EmptyProducts();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.inventory_2_outlined,
+            size: 80.sp,
+            color: AppColors.primary.withValues(alpha: 0.4),
+          ),
+          SizedBox(height: 16.h),
+          Text('No products yet', style: AppStyles.subtitle),
+          SizedBox(height: 6.h),
+          Text(
+            'This section has no products right now.\nTry another one.',
+            textAlign: TextAlign.center,
+            style: AppStyles.body.copyWith(
+              color: AppColors.textDark.withValues(alpha: 0.6),
+            ),
+          ),
+          SizedBox(height: 16.h),
+          OutlinedButton(
+            onPressed: () => Navigator.pop(context),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary),
+            ),
+            child: const Text('Go back'),
+          ),
+        ],
       ),
     );
   }

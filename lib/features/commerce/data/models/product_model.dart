@@ -5,8 +5,12 @@ class ProductModel {
   final num price;
   final num? priceAfterDiscount;
   final String imageCover;
+  final List<String> images;
   final double ratingsAverage;
+  final int ratingsQuantity;
+  final int sold;
   final String categoryName;
+  final List<String> subcategoryIds;
 
   ProductModel({
     required this.id,
@@ -15,8 +19,12 @@ class ProductModel {
     required this.price,
     required this.priceAfterDiscount,
     required this.imageCover,
+    required this.images,
     required this.ratingsAverage,
+    required this.ratingsQuantity,
+    required this.sold,
     required this.categoryName,
+    required this.subcategoryIds,
   });
 
   /// السعر اللي يتعرض فعلاً (بعد الخصم لو موجود)
@@ -24,7 +32,12 @@ class ProductModel {
 
   bool get hasDiscount => priceAfterDiscount != null;
 
+  /// صور الـ slider، ولو مفيش images نستخدم الـ cover
+  List<String> get galleryImages => images.isNotEmpty ? images : [imageCover];
+
   factory ProductModel.fromJson(Map<String, dynamic> json) {
+    final List subcategories = json['subcategory'] ?? [];
+    final List images = json['images'] ?? [];
     return ProductModel(
       id: json['_id'] ?? '',
       title: json['title'] ?? '',
@@ -32,8 +45,15 @@ class ProductModel {
       price: json['price'] ?? 0,
       priceAfterDiscount: json['priceAfterDiscount'],
       imageCover: json['imageCover'] ?? '',
+      images: images.map((e) => e.toString()).toList(),
       ratingsAverage: (json['ratingsAverage'] ?? 0).toDouble(),
+      ratingsQuantity: (json['ratingsQuantity'] ?? 0).toInt(),
+      sold: (json['sold'] ?? 0).toInt(),
       categoryName: json['category']?['name'] ?? '',
+      subcategoryIds: subcategories
+          .whereType<Map>()
+          .map((e) => (e['_id'] ?? '').toString())
+          .toList(),
     );
   }
 }

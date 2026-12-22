@@ -13,6 +13,7 @@ import 'cubit/categories_cubit.dart';
 import 'cubit/categories_state.dart';
 import 'cubit/subcategories_cubit.dart';
 import 'cubit/subcategories_state.dart';
+import 'product_list_screen.dart';
 
 /// الـ CategoriesCubit و SubcategoriesCubit جايين من HomeScreen.
 class CategoriesTab extends StatelessWidget {
@@ -101,12 +102,26 @@ class _CategoriesBody extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   SizedBox(height: 12.h),
-                  _CategoryBanner(title: selected.name),
+                  _CategoryBanner(
+                    title: selected.name,
+                    // Shop Now: كل منتجات الـ category من غير فلترة
+                    onShopNow: () => _openProducts(
+                      context,
+                      categoryId: selected.id,
+                      title: selected.name,
+                    ),
+                  ),
                   SizedBox(height: 16.h),
                   Expanded(
                     child: _SubcategoriesGrid(
                       state: subState,
                       onRetry: () => cubit.getSubcategories(selected.id),
+                      onSubcategoryTap: (sub) => _openProducts(
+                        context,
+                        categoryId: selected.id,
+                        subcategoryId: sub.id,
+                        title: sub.name,
+                      ),
                     ),
                   ),
                 ],
@@ -117,6 +132,24 @@ class _CategoriesBody extends StatelessWidget {
       },
     );
   }
+}
+
+void _openProducts(
+  BuildContext context, {
+  required String categoryId,
+  String? subcategoryId,
+  required String title,
+}) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => ProductListScreen(
+        categoryId: categoryId,
+        subcategoryId: subcategoryId,
+        title: title,
+      ),
+    ),
+  );
 }
 
 class _Sidebar extends StatelessWidget {
@@ -193,8 +226,9 @@ class _Sidebar extends StatelessWidget {
 
 class _CategoryBanner extends StatelessWidget {
   final String title;
+  final VoidCallback onShopNow;
 
-  const _CategoryBanner({required this.title});
+  const _CategoryBanner({required this.title, required this.onShopNow});
 
   @override
   Widget build(BuildContext context) {
@@ -216,11 +250,10 @@ class _CategoryBanner extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppStyles.subtitle.copyWith(color: AppColors.white),
           ),
-          // هيفتح الـ product list في Stage 3
           SizedBox(
             height: 28.h,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: onShopNow,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.white,
                 padding: EdgeInsets.symmetric(horizontal: 12.w),
@@ -247,7 +280,13 @@ class _SubcategoriesGrid extends StatelessWidget {
   final SubcategoriesState state;
   final VoidCallback onRetry;
 
-  const _SubcategoriesGrid({required this.state, required this.onRetry});
+  final ValueChanged<SubcategoryModel> onSubcategoryTap;
+
+  const _SubcategoriesGrid({
+    required this.state,
+    required this.onRetry,
+    required this.onSubcategoryTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -270,8 +309,10 @@ class _SubcategoriesGrid extends StatelessWidget {
         mainAxisExtent: 112.h,
       ),
       itemCount: state.subcategories.length,
-      itemBuilder: (context, index) =>
-          _SubcategoryTile(subcategory: state.subcategories[index]),
+      itemBuilder: (context, index) => _SubcategoryTile(
+        subcategory: state.subcategories[index],
+        onTap: () => onSubcategoryTap(state.subcategories[index]),
+      ),
     );
   }
 }
@@ -279,35 +320,41 @@ class _SubcategoriesGrid extends StatelessWidget {
 class _SubcategoryTile extends StatelessWidget {
   final SubcategoryModel subcategory;
 
-  const _SubcategoryTile({required this.subcategory});
+  final VoidCallback onTap;
+
+  const _SubcategoryTile({required this.subcategory, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // مفيش صورة في الـ API، فبنعرض مربع فاتح فيه icon
-        Container(
-          width: 70.r,
-          height: 70.r,
-          decoration: BoxDecoration(
-            color: AppColors.sidebarBackground,
-            borderRadius: BorderRadius.circular(10.r),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10.r),
+      child: Column(
+        children: [
+          // مفيش صورة في الـ API، فبنعرض مربع فاتح فيه icon
+          Container(
+            width: 70.r,
+            height: 70.r,
+            decoration: BoxDecoration(
+              color: AppColors.sidebarBackground,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Icon(
+              Icons.category_outlined,
+              color: AppColors.primary,
+              size: 30.sp,
+            ),
           ),
-          child: Icon(
-            Icons.category_outlined,
-            color: AppColors.primary,
-            size: 30.sp,
+          SizedBox(height: 6.h),
+          Text(
+            subcategory.name,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: AppStyles.body.copyWith(fontSize: 11.sp, height: 1.2),
           ),
-        ),
-        SizedBox(height: 6.h),
-        Text(
-          subcategory.name,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: AppStyles.body.copyWith(fontSize: 11.sp, height: 1.2),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

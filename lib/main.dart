@@ -3,7 +3,6 @@ import 'package:flutter_application_1/features/auth/ui/login_screen.dart';
 import 'package:flutter_application_1/features/auth/ui/register_screen.dart';
 import 'package:flutter_application_1/features/commerce/ui/cart_screen.dart';
 import 'package:flutter_application_1/features/commerce/ui/home_screen.dart';
-import 'package:flutter_application_1/features/commerce/ui/product_details_screen.dart';
 import 'package:flutter_application_1/features/splash/splash_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -39,7 +38,6 @@ class MyApp extends StatelessWidget {
             AppRoutes.registerRoute: (context) => const RegisterScreen(),
             AppRoutes.homeRoute: (context) => const HomeScreen(),
             AppRoutes.cartRoute: (context) => const CartScreen(),
-            AppRoutes.productRoute: (context) => const ProductDetailsScreen(),
           },
           theme: AppTheme.lightTheme,
         );
