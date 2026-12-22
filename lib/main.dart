@@ -6,6 +6,8 @@ import 'package:flutter_application_1/features/cart/ui/cart_screen.dart';
 import 'package:flutter_application_1/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:flutter_application_1/features/commerce/ui/home_screen.dart';
 import 'package:flutter_application_1/features/splash/splash_screen.dart';
+import 'package:flutter_application_1/features/wishlist/data/wishlist_repo.dart';
+import 'package:flutter_application_1/features/wishlist/ui/cubit/wishlist_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'core/utils/app_routes.dart';
@@ -26,9 +28,12 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // CartCubit فوق الـ MaterialApp عشان كل الشاشات تشوف نفس الـ cart
-    return BlocProvider(
-      create: (_) => CartCubit(CartRepo()),
+    // CartCubit و WishlistCubit فوق الـ MaterialApp عشان كل الشاشات تشوف نفس البيانات
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => CartCubit(CartRepo())),
+        BlocProvider(create: (_) => WishlistCubit(WishlistRepo())),
+      ],
       child: ScreenUtilInit(
         designSize: const Size(430, 932),
         minTextAdapt: true,

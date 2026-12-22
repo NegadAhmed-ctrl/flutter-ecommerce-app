@@ -7,7 +7,10 @@ import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../cart/ui/cubit/cart_cubit.dart';
+import '../../common/widgets/favorite_button.dart';
 import '../../common/widgets/main_header.dart';
+import '../../wishlist/ui/cubit/wishlist_cubit.dart';
+import '../../wishlist/ui/wishlist_tab.dart';
 import '../data/commerce_repo.dart';
 import '../data/models/product_model.dart';
 import 'categories_tab.dart';
@@ -40,8 +43,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // نحمل الـ cart أول ما الـ Home يفتح (الـ token بقى متخزن)
+    // نحمل الـ cart والـ wishlist أول ما الـ Home يفتح (الـ token بقى متخزن)
     context.read<CartCubit>().getCart();
+    context.read<WishlistCubit>().getWishlist();
   }
 
   void _openCategoriesTab() {
@@ -68,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _HomeTab(onOpenCategories: _openCategoriesTab),
               const CategoriesTab(),
-              const Center(child: Text('Wishlist')),
+              const WishlistTab(),
               const Center(child: Text('Account')),
             ],
           ),
@@ -380,15 +384,7 @@ class _ProductCard extends StatelessWidget {
                 Positioned(
                   top: 8.r,
                   right: 8.r,
-                  child: CircleAvatar(
-                    radius: 12.r,
-                    backgroundColor: AppColors.white,
-                    child: Icon(
-                      Icons.favorite_border,
-                      size: 14.sp,
-                      color: AppColors.primary,
-                    ),
-                  ),
+                  child: FavoriteButton(product: product, size: 16),
                 ),
               ],
             ),

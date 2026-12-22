@@ -30,9 +30,10 @@ Final project of the Route Academy diploma. I am a student: the goal is that I u
 - Splash is the `initialRoute`: saved token -> Home, otherwise Login. There is no logout yet (Stage 6).
 - CategoriesTab: real categories (shared `CategoriesCubit`) + subcategories (`SubcategoriesCubit`, ignores stale responses). Subcategory tiles show an icon (no image in the API). Tile tap opens ProductListScreen filtered by subcategory; "Shop Now" opens all products of the category.
 - ProductListScreen(categoryId, subcategoryId?, title): products by `category[in]`, subcategory filtered in the app, loading/error/empty states, uses `ProductCard`.
-- ProductDetailsScreen(product): real data, image slider, Read More, quantity, total. Opened with `MaterialPageRoute`; `productRoute` removed. Heart does nothing yet (Stage 5).
+- ProductDetailsScreen(product): real data, image slider, Read More, quantity, total. Opened with `MaterialPageRoute`; `productRoute` removed. Heart works (FavoriteButton).
 - Cart (Stage 4): `features/cart` (CartModel, CartRepo, CartCubit above MaterialApp, CartScreen). Loaded when Home opens. Add from Details (with quantity) and from "+" on ProductCard; change quantity and delete in CartScreen. Total comes from the API. Check Out shows "Coming soon".
-- Wishlist and Account: do not exist.
+- Wishlist (Stage 5): `features/wishlist` (WishlistRepo, WishlistCubit above MaterialApp with `toggle` and `reset`, WishlistTab). Loaded when Home opens. `FavoriteButton` is the heart in Home, Product list, Details and Wishlist; it changes at once and rolls back with a toast on failure. `HorizontalItemCard` is the shared Cart/Wishlist card frame.
+- Account: does not exist.
 
 ## Known bugs
 - `/categories/{id}/subcategories` returns Men's Fashion's 2 subcategories for every id (API bug). Use `/subcategories?category={id}`.
@@ -43,7 +44,7 @@ Details for each stage are in `STAGES.md`; read only the one I name.
 - [x] 2. Categories tab: real categories + subcategories
 - [x] 3. Products list + Product details with the tapped product
 - [x] 4. Cart: add, remove, change quantity, real total
-- [ ] 5. Wishlist
+- [x] 5. Wishlist
 - [ ] 6. Account + Search, then a final check against Figma
 
 Tick a stage when it is done and update "Current state".

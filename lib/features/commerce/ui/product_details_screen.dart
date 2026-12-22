@@ -9,6 +9,7 @@ import '../../../core/utils/app_routes.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../../core/utils/flutter_toast.dart';
 import '../../cart/ui/cubit/cart_cubit.dart';
+import '../../common/widgets/favorite_button.dart';
 import '../../common/widgets/quantity_pill.dart';
 import '../data/models/product_model.dart';
 
@@ -83,7 +84,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _ImageSlider(images: product.galleryImages),
+                    _ImageSlider(product: product),
                     SizedBox(height: 16.h),
 
                     // Title & price
@@ -242,9 +243,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 }
 
 class _ImageSlider extends StatefulWidget {
-  final List<String> images;
+  final ProductModel product;
 
-  const _ImageSlider({required this.images});
+  const _ImageSlider({required this.product});
+
+  List<String> get images => product.galleryImages;
 
   @override
   State<_ImageSlider> createState() => _ImageSliderState();
@@ -288,28 +291,10 @@ class _ImageSliderState extends State<_ImageSlider> {
                 ),
               ),
             ),
-            // الـ heart هيتربط في Stage 5
             Positioned(
               top: 12.r,
               right: 12.r,
-              child: Container(
-                padding: EdgeInsets.all(8.r),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 4,
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  Icons.favorite_border,
-                  color: AppColors.primary,
-                  size: 20.sp,
-                ),
-              ),
+              child: FavoriteButton(product: widget.product, size: 20),
             ),
             if (widget.images.length > 1)
               Positioned(

@@ -6,20 +6,19 @@ import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_formatters.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../commerce/data/models/product_model.dart';
+import 'favorite_button.dart';
 
 /// كارت المنتج في الـ Product list.
-/// الـ heart والـ "+" هيتربطوا في Stage 5 و Stage 4.
+/// القلب بيقرا من WishlistCubit، والـ "+" بياخد callback.
 class ProductCard extends StatelessWidget {
   final ProductModel product;
   final VoidCallback? onTap;
-  final VoidCallback? onFavoriteTap;
   final VoidCallback? onAddTap;
 
   const ProductCard({
     super.key,
     required this.product,
     this.onTap,
-    this.onFavoriteTap,
     this.onAddTap,
   });
 
@@ -59,28 +58,7 @@ class ProductCard extends StatelessWidget {
                   Positioned(
                     top: 8.r,
                     right: 8.r,
-                    child: InkWell(
-                      onTap: onFavoriteTap,
-                      customBorder: const CircleBorder(),
-                      child: Container(
-                        padding: EdgeInsets.all(6.r),
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.favorite_border,
-                          color: AppColors.primary,
-                          size: 18.sp,
-                        ),
-                      ),
-                    ),
+                    child: FavoriteButton(product: product),
                   ),
                 ],
               ),

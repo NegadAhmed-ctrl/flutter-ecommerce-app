@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,6 +8,7 @@ import '../../../core/utils/app_styles.dart';
 import '../../../core/utils/flutter_toast.dart';
 import '../../common/utils/main_error_widget.dart';
 import '../../common/utils/main_loading_widget.dart';
+import '../../common/widgets/horizontal_item_card.dart';
 import '../../common/widgets/quantity_pill.dart';
 import '../data/models/cart_model.dart';
 import 'cubit/cart_cubit.dart';
@@ -109,112 +109,76 @@ class _CartItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<CartCubit>();
-    return Container(
-      height: 113.h,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15.r),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
-      ),
-      child: Row(
+    return HorizontalItemCard(
+      imageUrl: item.imageCover,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
-            width: 120.w,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15.r),
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.3),
-              ),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14.r),
-              child: CachedNetworkImage(
-                imageUrl: item.imageCover,
-                fit: BoxFit.cover,
-                height: double.infinity,
-                placeholder: (_, __) => Container(color: Colors.grey.shade200),
-                errorWidget: (_, __, ___) => Container(
-                  color: Colors.grey.shade200,
-                  child: const Icon(Icons.broken_image_outlined),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  item.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppStyles.subtitle.copyWith(fontSize: 15.sp),
                 ),
               ),
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(top: 8.h, bottom: 8.h, right: 8.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppStyles.subtitle.copyWith(fontSize: 15.sp),
-                        ),
-                      ),
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        icon: Icon(
-                          Icons.delete_outline,
-                          color: AppColors.primary,
-                          size: 22.sp,
-                        ),
-                        onPressed: enabled
-                            ? () => _runAndToast(
-                                  context,
-                                  () => cubit.removeItem(item.productId),
-                                  successMessage: 'Removed from cart',
-                                )
-                            : null,
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          AppFormatters.price(item.price),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppStyles.subtitle.copyWith(fontSize: 15.sp),
-                        ),
-                      ),
-                      QuantityPill(
-                        quantity: item.count,
-                        // الـ - عند 1 مقفول؛ للمسح استخدم أيقونة الـ trash
-                        onMinus: enabled && item.count > 1
-                            ? () => _runAndToast(
-                                  context,
-                                  () => cubit.updateCount(
-                                    item.productId,
-                                    item.count - 1,
-                                  ),
-                                  successMessage: 'Cart updated',
-                                )
-                            : null,
-                        onPlus: enabled
-                            ? () => _runAndToast(
-                                  context,
-                                  () => cubit.updateCount(
-                                    item.productId,
-                                    item.count + 1,
-                                  ),
-                                  successMessage: 'Cart updated',
-                                )
-                            : null,
-                      ),
-                    ],
-                  ),
-                ],
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: AppColors.primary,
+                  size: 22.sp,
+                ),
+                onPressed: enabled
+                    ? () => _runAndToast(
+                          context,
+                          () => cubit.removeItem(item.productId),
+                          successMessage: 'Removed from cart',
+                        )
+                    : null,
               ),
-            ),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  AppFormatters.price(item.price),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppStyles.subtitle.copyWith(fontSize: 15.sp),
+                ),
+              ),
+              QuantityPill(
+                quantity: item.count,
+                // الـ - عند 1 مقفول؛ للمسح استخدم أيقونة الـ trash
+                onMinus: enabled && item.count > 1
+                    ? () => _runAndToast(
+                          context,
+                          () => cubit.updateCount(
+                            item.productId,
+                            item.count - 1,
+                          ),
+                          successMessage: 'Cart updated',
+                        )
+                    : null,
+                onPlus: enabled
+                    ? () => _runAndToast(
+                          context,
+                          () => cubit.updateCount(
+                            item.productId,
+                            item.count + 1,
+                          ),
+                          successMessage: 'Cart updated',
+                        )
+                    : null,
+              ),
+            ],
           ),
         ],
       ),
