@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_styles.dart';
+import '../../../core/utils/flutter_toast.dart';
+import '../../cart/ui/cubit/cart_cubit.dart';
 import '../../common/utils/main_error_widget.dart';
 import '../../common/utils/main_loading_widget.dart';
 import '../../common/widgets/main_header.dart';
@@ -94,6 +96,7 @@ class ProductListScreen extends StatelessWidget {
                           final product = products[index];
                           return ProductCard(
                             product: product,
+                            onAddTap: () => _addToCart(context, product.id),
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -112,6 +115,16 @@ class ProductListScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _addToCart(BuildContext context, String productId) async {
+    final error = await context.read<CartCubit>().addToCart(productId);
+    if (!context.mounted) return;
+    ToastUtils.showToast(
+      context,
+      message: error ?? 'Added to cart',
+      isError: error != null,
     );
   }
 

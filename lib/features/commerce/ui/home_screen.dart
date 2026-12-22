@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_styles.dart';
+import '../../cart/ui/cubit/cart_cubit.dart';
 import '../../common/widgets/main_header.dart';
 import '../data/commerce_repo.dart';
 import '../data/models/product_model.dart';
@@ -35,6 +36,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // بيتعمل مرة واحدة مع الـ State، مش مع كل build
   final CommerceRepo _repo = CommerceRepo();
+
+  @override
+  void initState() {
+    super.initState();
+    // نحمل الـ cart أول ما الـ Home يفتح (الـ token بقى متخزن)
+    context.read<CartCubit>().getCart();
+  }
 
   void _openCategoriesTab() {
     setState(() => selectedIndex = _categoriesTabIndex);

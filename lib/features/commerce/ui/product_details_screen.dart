@@ -1,11 +1,15 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_formatters.dart';
 import '../../../core/utils/app_routes.dart';
 import '../../../core/utils/app_styles.dart';
+import '../../../core/utils/flutter_toast.dart';
+import '../../cart/ui/cubit/cart_cubit.dart';
+import '../../common/widgets/quantity_pill.dart';
 import '../data/models/product_model.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
@@ -20,8 +24,23 @@ class ProductDetailsScreen extends StatefulWidget {
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   int quantity = 1;
   bool isDescriptionExpanded = false;
+  bool isAdding = false;
 
   ProductModel get product => widget.product;
+
+  Future<void> _addToCart() async {
+    setState(() => isAdding = true);
+    final error = await context
+        .read<CartCubit>()
+        .addToCart(product.id, quantity: quantity);
+    if (!mounted) return;
+    setState(() => isAdding = false);
+    ToastUtils.showToast(
+      context,
+      message: error ?? 'Added to cart',
+      isError: error != null,
+    );
+  }
 
   TextStyle get _mutedStyle => AppStyles.body.copyWith(
         color: AppColors.textDark.withValues(alpha: 0.6),
@@ -115,7 +134,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           ),
                         ),
                         const Spacer(),
-                        _QuantityPill(
+                        QuantityPill(
                           quantity: quantity,
                           onMinus: quantity > 1
                               ? () => setState(() => quantity--)
@@ -185,13 +204,22 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             borderRadius: BorderRadius.circular(20.r),
                           ),
                         ),
-                        // هيتربط بالـ CartCubit في Stage 4
-                        onPressed: () {},
-                        icon: Icon(
-                          Icons.add_shopping_cart,
-                          color: AppColors.white,
-                          size: 20.sp,
-                        ),
+                        // الزرار مقفول لحد ما الـ request يخلص
+                        onPressed: isAdding ? null : _addToCart,
+                        icon: isAdding
+                            ? SizedBox(
+                                width: 20.r,
+                                height: 20.r,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.white,
+                                ),
+                              )
+                            : Icon(
+                                Icons.add_shopping_cart,
+                                color: AppColors.white,
+                                size: 20.sp,
+                              ),
                         label: Text(
                           'Add to cart',
                           style: AppStyles.body.copyWith(
@@ -309,61 +337,6 @@ class _ImageSliderState extends State<_ImageSlider> {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _QuantityPill extends StatelessWidget {
-  final int quantity;
-  final VoidCallback? onMinus;
-  final VoidCallback onPlus;
-
-  const _QuantityPill({
-    required this.quantity,
-    required this.onMinus,
-    required this.onPlus,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 42.h,
-      padding: EdgeInsets.symmetric(horizontal: 8.w),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(21.h),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          InkWell(
-            onTap: onMinus,
-            customBorder: const CircleBorder(),
-            child: Icon(
-              Icons.remove_circle_outline,
-              color: onMinus == null
-                  ? AppColors.white.withValues(alpha: 0.5)
-                  : AppColors.white,
-              size: 24.sp,
-            ),
-          ),
-          SizedBox(width: 14.w),
-          Text(
-            '$quantity',
-            style: AppStyles.subtitle.copyWith(color: AppColors.white),
-          ),
-          SizedBox(width: 14.w),
-          InkWell(
-            onTap: onPlus,
-            customBorder: const CircleBorder(),
-            child: Icon(
-              Icons.add_circle_outline,
-              color: AppColors.white,
-              size: 24.sp,
-            ),
-          ),
-        ],
       ),
     );
   }

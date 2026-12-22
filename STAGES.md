@@ -16,7 +16,7 @@ End of every stage:
 - `GET /products` returns at most 50 per page (56 total, 2 pages). Use `page` for the rest; `metadata.numberOfPages` gives the count.
 - Product also has: `images` (list), `sold`, `ratingsQuantity`, `quantity`, `subcategory` (list of objects with `_id`), `brand`. `priceAfterDiscount` is only on some products. There is no size field, and `availableColors` is only on some products.
 - `GET /products?keyword=shirt` returned nothing, so do not rely on it for search.
-- `/cart`, `/wishlist`, `/addresses` and `/users/updateMe` need the `token` header and return 401 without it. Their success responses were NOT checked.
+- `/cart`, `/wishlist`, `/addresses` and `/users/updateMe` need the `token` header and return 401 without it. `/cart` and `/wishlist` responses were checked in Stage 4 (see Stages 4 and 5); `/addresses` and `/users/updateMe` were NOT checked.
 - Errors come as `message`, or as `errors.msg` with `message: "fail"`. Read `errors.msg` first.
 
 ## Stage 2: Shared UI + Categories
@@ -40,13 +40,25 @@ End of every stage:
 ## Stage 4: Cart
 - `features/cart/data/models/cart_model.dart`, `features/cart/data/cart_repo.dart`, `features/cart/ui/cubit/cart_cubit.dart` + `cart_state.dart`. Move `cart_screen.dart` to `features/cart/ui/`.
 - `CartRepo`: `getCart()`, `addToCart(productId)` = POST /cart `{productId}`, `updateCount(productId, count)` = PUT /cart/{id} `{count}`, `removeItem(productId)` = DELETE /cart/{id}.
-- After add, update or remove, call `getCart()` and use that response: in some responses `product` may be only an id string instead of an object. A "no cart" 404 means an empty cart, not an error.
+- After add, update or remove, call `getCart()` and use that response.
+- Real responses (checked in Stage 4 with a test account):
+  - `GET /cart` empty (new user, or after removing everything, or after `DELETE /cart`): **200**, `{"status":"success","numOfCartItems":0,"data":{"products":[],"totalCartPrice":0}}`. There is no 404 and no `cartId`.
+  - `GET /cart`: `{"numOfCartItems":2,"cartId":"…","data":{"_id","cartOwner","products":[{"count":2,"_id":"<line id>","price":149,"product":{…}}],"totalCartPrice":298}}`. `product` is an object with `_id`, `title`, `imageCover`, `category`, `brand`, `ratingsAverage`, `quantity`, `subcategory` (no `price`, `description` or `images`; the unit price is the item's `price`).
+  - `POST /cart {productId}`: same shape plus `message`, but `product` is only the id string. Adding a product that is already in the cart adds 1 to its `count`.
+  - `PUT /cart/{productId} {count}`: same shape as GET (`product` is an object). `count: 0` removes the item.
+  - `DELETE /cart/{productId}`: same shape. `DELETE /cart` clears the cart and returns `{"message":"success"}`.
+  - Invalid product id: 500 `{"statusMsg":"error","message":"Cast to ObjectId failed…"}`.
 - `CartCubit` is provided above `MaterialApp` so every screen shares it. Load the cart when Home opens.
 - Details: "Add to cart" adds, then sets the count if the quantity is above 1. "+" on `ProductCard` adds one. Show a toast on success and error, and block repeated taps while a request runs.
 - Total comes from the API response, not calculated in the screen. Empty state. No color or size text. "Check Out" shows "Coming soon".
 - Test: add, change quantity, delete, restart the app; the cart is still correct.
 
 ## Stage 5: Wishlist
+- Real responses (checked in Stage 4 with a test account):
+  - `GET /wishlist` empty: 200 `{"status":"success","count":0,"data":[]}`.
+  - `GET /wishlist`: `{"status":"success","count":2,"data":[<full product objects>]}`. Each item has the same fields as `/products` (`_id`, `title`, `description`, `price`, `imageCover`, `images`, `sold`, `ratingsAverage`, `ratingsQuantity`, `subcategory`, `category`, `brand`), so `ProductModel.fromJson` works for them.
+  - `POST /wishlist {productId}`: `{"status":"success","message":"Product added successfully to your wishlist","data":["<id>","<id>"]}`: ids only, the whole list after adding. Adding the same product again does not duplicate it.
+  - `DELETE /wishlist/{productId}`: `{"status":"success","message":"Product removed successfully to your wishlist","data":["<id>"]}`: ids only, the list after removing.
 - `features/wishlist/data/wishlist_repo.dart`, `features/wishlist/ui/cubit/wishlist_cubit.dart` + `wishlist_state.dart`, `features/wishlist/ui/wishlist_tab.dart`.
 - GET /wishlist, POST /wishlist `{productId}`, DELETE /wishlist/{id}. The add and delete responses may contain ids only, so refresh with GET.
 - `WishlistCubit` above `MaterialApp`; state holds the products and a `Set<String>` of ids. `toggle(product)` updates the heart at once and restores it with a toast if the request fails.

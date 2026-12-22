@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/features/auth/ui/login_screen.dart';
 import 'package:flutter_application_1/features/auth/ui/register_screen.dart';
-import 'package:flutter_application_1/features/commerce/ui/cart_screen.dart';
+import 'package:flutter_application_1/features/cart/data/cart_repo.dart';
+import 'package:flutter_application_1/features/cart/ui/cart_screen.dart';
+import 'package:flutter_application_1/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:flutter_application_1/features/commerce/ui/home_screen.dart';
 import 'package:flutter_application_1/features/splash/splash_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,24 +26,28 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(430, 932),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      builder: (context, child) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          initialRoute: AppRoutes.splashRoute,
-          routes: {
-            AppRoutes.splashRoute: (context) => const SplashScreen(),
-            AppRoutes.loginRoute: (context) => const LoginScreen(),
-            AppRoutes.registerRoute: (context) => const RegisterScreen(),
-            AppRoutes.homeRoute: (context) => const HomeScreen(),
-            AppRoutes.cartRoute: (context) => const CartScreen(),
-          },
-          theme: AppTheme.lightTheme,
-        );
-      },
+    // CartCubit فوق الـ MaterialApp عشان كل الشاشات تشوف نفس الـ cart
+    return BlocProvider(
+      create: (_) => CartCubit(CartRepo()),
+      child: ScreenUtilInit(
+        designSize: const Size(430, 932),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (context, child) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            initialRoute: AppRoutes.splashRoute,
+            routes: {
+              AppRoutes.splashRoute: (context) => const SplashScreen(),
+              AppRoutes.loginRoute: (context) => const LoginScreen(),
+              AppRoutes.registerRoute: (context) => const RegisterScreen(),
+              AppRoutes.homeRoute: (context) => const HomeScreen(),
+              AppRoutes.cartRoute: (context) => const CartScreen(),
+            },
+            theme: AppTheme.lightTheme,
+          );
+        },
+      ),
     );
   }
 }
