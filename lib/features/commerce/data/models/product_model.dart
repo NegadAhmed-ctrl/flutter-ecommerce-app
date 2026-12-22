@@ -27,10 +27,15 @@ class ProductModel {
     required this.subcategoryIds,
   });
 
-  /// السعر اللي يتعرض فعلاً (بعد الخصم لو موجود)
-  num get finalPrice => priceAfterDiscount ?? price;
+  /// فيه خصم بس لو priceAfterDiscount أكبر من 0 وأقل من السعر.
+  /// (بعض المنتجات في الـ API راجعة بـ priceAfterDiscount = 0)
+  bool get hasDiscount {
+    final discounted = priceAfterDiscount;
+    return discounted != null && discounted > 0 && discounted < price;
+  }
 
-  bool get hasDiscount => priceAfterDiscount != null;
+  /// السعر اللي يتعرض فعلاً (بعد الخصم لو موجود)
+  num get finalPrice => hasDiscount ? priceAfterDiscount! : price;
 
   /// صور الـ slider، ولو مفيش images نستخدم الـ cover
   List<String> get galleryImages => images.isNotEmpty ? images : [imageCover];

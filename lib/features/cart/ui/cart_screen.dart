@@ -77,7 +77,7 @@ class CartScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                _CheckoutBar(total: state.cart.totalCartPrice),
+                _CheckoutBar(total: state.cart.total),
               ],
             );
           },
@@ -149,7 +149,7 @@ class _CartItemCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  AppFormatters.price(item.price),
+                  AppFormatters.price(item.finalPrice),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppStyles.subtitle.copyWith(fontSize: 15.sp),
@@ -209,7 +209,7 @@ class _CheckoutBar extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 4.h),
-              // الإجمالي جاي من الـ API (totalCartPrice)، مش محسوب هنا
+              // الإجمالي بالسعر بعد الخصم (totalCartPrice بتاع السيرفر بالسعر الأصلي)
               Text(
                 AppFormatters.price(total),
                 style: AppStyles.subtitle.copyWith(fontSize: 18.sp),

@@ -5,6 +5,8 @@
 /// الـ cart الفاضية: {"numOfCartItems": 0, "data": {"products": [], "totalCartPrice": 0}}
 class CartModel {
   final int numOfCartItems;
+
+  /// إجمالي السيرفر: محسوب بالسعر الأصلي من غير خصم، فمش بنعرضه
   final num totalCartPrice;
   final List<CartItemModel> items;
 
@@ -15,6 +17,18 @@ class CartModel {
   });
 
   bool get isEmpty => items.isEmpty;
+
+  /// الإجمالي اللي بيتعرض: بالسعر بعد الخصم
+  num get total =>
+      items.fold<num>(0, (sum, item) => sum + item.finalPrice * item.count);
+
+  CartModel copyWith({List<CartItemModel>? items}) {
+    return CartModel(
+      numOfCartItems: numOfCartItems,
+      totalCartPrice: totalCartPrice,
+      items: items ?? this.items,
+    );
+  }
 
   factory CartModel.fromJson(Map<String, dynamic> json) {
     final data = json['data'] as Map<String, dynamic>? ?? {};
@@ -33,8 +47,12 @@ class CartModel {
 class CartItemModel {
   final int count;
 
-  /// سعر القطعة الواحدة (جاي من الـ item نفسه، مش من الـ product)
+  /// سعر القطعة الأصلي من رد الـ cart (من غير خصم)
   final num price;
+
+  /// سعر القطعة بعد الخصم، جاي من بيانات المنتج (GET /products/{id}).
+  /// لو مقدرناش نجيبه بيبقى زي [price].
+  final num finalPrice;
   final String productId;
   final String title;
   final String imageCover;
@@ -42,10 +60,24 @@ class CartItemModel {
   CartItemModel({
     required this.count,
     required this.price,
+    num? finalPrice,
     required this.productId,
     required this.title,
     required this.imageCover,
-  });
+  }) : finalPrice = finalPrice ?? price;
+
+  bool get hasDiscount => finalPrice < price;
+
+  CartItemModel withFinalPrice(num value) {
+    return CartItemModel(
+      count: count,
+      price: price,
+      finalPrice: value,
+      productId: productId,
+      title: title,
+      imageCover: imageCover,
+    );
+  }
 
   factory CartItemModel.fromJson(Map<String, dynamic> json) {
     // في رد الـ POST الـ product بيبقى id بس (String)،

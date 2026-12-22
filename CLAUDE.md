@@ -31,12 +31,14 @@ All 6 stages are done.
 - Home: banner, categories, Electronics products. `MainHeader` (logo, search opens SearchScreen, cart icon) in Home, Categories, Product list, Wishlist.
 - Categories tab: real categories + subcategories (`/subcategories?category=`). Tile opens ProductListScreen filtered by subcategory; "Shop Now" opens all products of the category.
 - ProductListScreen and ProductDetailsScreen: real data, opened with `MaterialPageRoute`.
-- Cart (`features/cart`) and Wishlist (`features/wishlist`): cubits above MaterialApp, loaded when Home opens, both have `reset()`. `FavoriteButton` is the only heart. `addToCartWithToast` is shared.
+- Cart (`features/cart`): prices and total after discount (see Known bugs). Cart and Wishlist (`features/wishlist`): cubits above MaterialApp, loaded when Home opens, both have `reset()`. `FavoriteButton` is the only heart. `addToCartWithToast` is shared.
 - Account tab (`features/account`): name, email, phone from the cache ("Not available" if missing), editable through PUT /users/updateMe (only the changed field). Password and address show "Coming soon". Logout with confirmation.
 - Search (`features/search`): loads all product pages once, filters by title and category name in the app, 300 ms debounce. Opened from MainHeader and the search icons in Details and Cart.
 - Tests: `test/widget_test.dart` tests `AppValidators`.
 
 ## Known bugs
+- Cart price: the `/cart` response and its `totalCartPrice` use the original price, without the discount. The app shows `priceAfterDiscount` (loaded from `GET /products/{id}`) and calculates the total itself. **Check this again when Check Out is built: the server may charge the original price.**
+- Some products return `priceAfterDiscount: 0`; `ProductModel.hasDiscount` treats only `0 < priceAfterDiscount < price` as a discount.
 - `/categories/{id}/subcategories` returns Men's Fashion's 2 subcategories for every id (API bug). Use `/subcategories?category={id}`.
 
 ## Stages
