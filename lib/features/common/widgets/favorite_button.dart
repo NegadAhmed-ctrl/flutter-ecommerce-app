@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/flutter_toast.dart';
 import '../../commerce/data/models/product_model.dart';
 import '../../wishlist/ui/cubit/wishlist_cubit.dart';
@@ -14,7 +15,7 @@ class FavoriteButton extends StatelessWidget {
   final ProductModel product;
   final double size;
 
-  const FavoriteButton({super.key, required this.product, this.size = 18});
+  const FavoriteButton({super.key, required this.product, this.size = 22});
 
   Future<void> _toggle(BuildContext context) async {
     final error = await context.read<WishlistCubit>().toggle(product);
@@ -45,7 +46,7 @@ class FavoriteButton extends StatelessWidget {
               ],
             ),
             child: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
+              isFavorite ? AppIcons.favoriteFilled : AppIcons.favorite,
               color: AppColors.primary,
               size: size.sp,
             ),

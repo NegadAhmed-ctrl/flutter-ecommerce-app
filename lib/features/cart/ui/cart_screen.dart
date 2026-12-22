@@ -4,11 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_formatters.dart';
-import '../../../core/utils/app_routes.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../../core/utils/flutter_toast.dart';
 import '../../common/utils/main_error_widget.dart';
 import '../../common/utils/main_loading_widget.dart';
+import '../../common/widgets/back_app_bar.dart';
 import '../../common/widgets/horizontal_item_card.dart';
 import '../../common/widgets/quantity_pill.dart';
 import '../data/models/cart_model.dart';
@@ -23,22 +24,7 @@ class CartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.white,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        surfaceTintColor: AppColors.white,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text('Cart', style: AppStyles.subtitle),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search, color: AppColors.primary),
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRoutes.searchRoute),
-          ),
-        ],
-      ),
+      appBar: const BackAppBar(title: 'Cart', showCart: false),
       body: SafeArea(
         child: BlocBuilder<CartCubit, CartState>(
           builder: (context, state) {
@@ -112,75 +98,78 @@ class _CartItemCard extends StatelessWidget {
     final cubit = context.read<CartCubit>();
     return HorizontalItemCard(
       imageUrl: item.imageCover,
+      title: item.title,
+      // أيقونة المسح على نفس سطر الاسم، فوق على اليمين
+      action: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: enabled
+            ? () => _runAndToast(
+                  context,
+                  () => cubit.removeItem(item.productId),
+                  successMessage: 'Removed from cart',
+                )
+            : null,
+        child: Icon(
+          AppIcons.delete,
+          color: enabled
+              ? AppColors.primary
+              : AppColors.primary.withValues(alpha: 0.4),
+          size: 26.sp,
+        ),
+      ),
+      bottom: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: _PriceColumn(
+              price: item.finalPrice,
+              oldPrice: item.hasDiscount ? item.price : null,
+            ),
+          ),
+          SizedBox(width: 8.w),
+          QuantityPill(
+            quantity: item.count,
+            // الـ - عند 1 مقفول؛ للمسح استخدم أيقونة الـ trash
+            onMinus: enabled && item.count > 1
+                ? () => _runAndToast(
+                      context,
+                      () => cubit.updateCount(item.productId, item.count - 1),
+                      successMessage: 'Cart updated',
+                    )
+                : null,
+            onPlus: enabled
+                ? () => _runAndToast(
+                      context,
+                      () => cubit.updateCount(item.productId, item.count + 1),
+                      successMessage: 'Cart updated',
+                    )
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// السعر بعد الخصم، وتحته القديم مشطوب لو فيه خصم
+class _PriceColumn extends StatelessWidget {
+  final num price;
+  final num? oldPrice;
+
+  const _PriceColumn({required this.price, this.oldPrice});
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.bottomLeft,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  item.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppStyles.subtitle.copyWith(fontSize: 15.sp),
-                ),
-              ),
-              IconButton(
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                icon: Icon(
-                  Icons.delete_outline,
-                  color: AppColors.primary,
-                  size: 22.sp,
-                ),
-                onPressed: enabled
-                    ? () => _runAndToast(
-                          context,
-                          () => cubit.removeItem(item.productId),
-                          successMessage: 'Removed from cart',
-                        )
-                    : null,
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  AppFormatters.price(item.finalPrice),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppStyles.subtitle.copyWith(fontSize: 15.sp),
-                ),
-              ),
-              QuantityPill(
-                quantity: item.count,
-                // الـ - عند 1 مقفول؛ للمسح استخدم أيقونة الـ trash
-                onMinus: enabled && item.count > 1
-                    ? () => _runAndToast(
-                          context,
-                          () => cubit.updateCount(
-                            item.productId,
-                            item.count - 1,
-                          ),
-                          successMessage: 'Cart updated',
-                        )
-                    : null,
-                onPlus: enabled
-                    ? () => _runAndToast(
-                          context,
-                          () => cubit.updateCount(
-                            item.productId,
-                            item.count + 1,
-                          ),
-                          successMessage: 'Cart updated',
-                        )
-                    : null,
-              ),
-            ],
-          ),
+          if (oldPrice != null)
+            Text(AppFormatters.price(oldPrice!), style: AppStyles.oldPrice),
+          Text(AppFormatters.price(price), style: AppStyles.sectionTitle),
         ],
       ),
     );
@@ -198,53 +187,53 @@ class _CheckoutBar extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       child: Row(
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Total price',
-                style: AppStyles.body.copyWith(
-                  color: AppColors.textDark.withValues(alpha: 0.6),
-                ),
-              ),
-              SizedBox(height: 4.h),
-              // الإجمالي بالسعر بعد الخصم (totalCartPrice بتاع السيرفر بالسعر الأصلي)
-              Text(
-                AppFormatters.price(total),
-                style: AppStyles.subtitle.copyWith(fontSize: 18.sp),
-              ),
-            ],
-          ),
-          SizedBox(width: 16.w),
-          Expanded(
-            child: SizedBox(
-              height: 48.h,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20.r),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Total price', style: AppStyles.muted),
+                SizedBox(height: 4.h),
+                // الإجمالي بالسعر بعد الخصم (totalCartPrice بتاع السيرفر بالسعر الأصلي)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    AppFormatters.price(total),
+                    style: AppStyles.sectionTitle,
                   ),
                 ),
-                onPressed: () =>
-                    ToastUtils.showToast(context, message: 'Coming soon'),
+              ],
+            ),
+          ),
+          SizedBox(width: 16.w),
+          SizedBox(
+            width: 240.w,
+            height: 48.h,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+              ),
+              onPressed: () =>
+                  ToastUtils.showToast(context, message: 'Coming soon'),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'Check Out',
-                      style: AppStyles.body.copyWith(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.white,
-                      ),
+                      style: AppStyles.button.copyWith(color: AppColors.white),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 12.w),
                     Icon(
-                      Icons.arrow_forward,
+                      AppIcons.arrowForward,
                       color: AppColors.white,
-                      size: 20.sp,
+                      size: 24.sp,
                     ),
                   ],
                 ),
@@ -263,25 +252,26 @@ class _EmptyCart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.shopping_cart_outlined,
-            size: 80.sp,
-            color: AppColors.primary.withValues(alpha: 0.4),
-          ),
-          SizedBox(height: 16.h),
-          Text('Your cart is empty', style: AppStyles.subtitle),
-          SizedBox(height: 6.h),
-          Text(
-            'Add products and they will show up here.',
-            textAlign: TextAlign.center,
-            style: AppStyles.body.copyWith(
-              color: AppColors.textDark.withValues(alpha: 0.6),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              AppIcons.cart,
+              size: 80.sp,
+              color: AppColors.primary.withValues(alpha: 0.4),
             ),
-          ),
-        ],
+            SizedBox(height: 16.h),
+            Text('Your cart is empty', style: AppStyles.sectionTitle),
+            SizedBox(height: 6.h),
+            Text(
+              'Add products and they will show up here.',
+              textAlign: TextAlign.center,
+              style: AppStyles.muted,
+            ),
+          ],
+        ),
       ),
     );
   }

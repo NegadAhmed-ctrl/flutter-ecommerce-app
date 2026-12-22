@@ -13,7 +13,7 @@ Final project of the Route Academy diploma. I am a student: the goal is that I u
 - Do not add packages or change the folder structure beyond what `STAGES.md` says without asking.
 
 ## Stack and structure
-- flutter_bloc (Cubit), dio, shared_preferences, cached_network_image, flutter_screenutil (designSize 430x932), equatable, auto_size_text
+- flutter_bloc (Cubit), dio, shared_preferences, cached_network_image, flutter_screenutil (designSize 430x932), equatable, auto_size_text, google_fonts (Poppins), iconsax_plus (icons)
 - `lib/core/utils`: colors, styles, routes, validators, api constants, toast, dialogs
 - `lib/features/common`: shared widgets
 - `lib/features/<feature>/data` (models + repo), `lib/features/<feature>/ui` (screens), `ui/cubit` (cubit + state)
@@ -35,6 +35,9 @@ All 6 stages are done.
 - Account tab (`features/account`): name, email, phone from the cache ("Not available" if missing), editable through PUT /users/updateMe (only the changed field). Password and address show "Coming soon". Logout with confirmation.
 - Search (`features/search`): loads all product pages once, filters by title and category name in the app, 300 ms debounce. Opened from MainHeader and the search icons in Details and Cart.
 - Tests: `test/widget_test.dart` tests `AppValidators`.
+- UI (Figma pass): all icons come from `AppIcons` (`core/utils/app_icons.dart`, iconsax_plus: Linear outlined, Bold only for selected items). Text sizes in `AppStyles`: `appBarTitle` 20, `sectionTitle` 18 (section titles, product name, price), `button` 20, `body`/`bodyLarge` 14/16, `muted`, `oldPrice`. `BackAppBar` is the shared app bar for Details and Cart. `HorizontalItemCard` holds the title + action (trash/heart) row for Cart and Wishlist.
+- Categories: banner = category image with a dark gradient; subcategory tiles show the first product's `imageCover` (one products request per category, cached in `SubcategoriesCubit`), otherwise `AppIcons.forCategory`.
+- Do not use `phosphor_flutter`: version 2.1.0 does not compile on Flutter 3.44 (`IconData` is final), and `flutter analyze` does not show it. Run `flutter test` or a build after adding a package.
 
 ## Known bugs
 - Cart price: the `/cart` response and its `totalCartPrice` use the original price, without the discount. The app shows `priceAfterDiscount` (loaded from `GET /products/{id}`) and calculates the total itself. **Check this again when Check Out is built: the server may charge the original price.**

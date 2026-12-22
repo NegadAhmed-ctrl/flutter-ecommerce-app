@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 
 /// pill أزرق فيه - والرقم و +. الزرار اللي callback بتاعه null بيبان باهت.
@@ -33,11 +34,11 @@ class QuantityPill extends StatelessWidget {
             onTap: onMinus,
             customBorder: const CircleBorder(),
             child: Icon(
-              Icons.remove_circle_outline,
+              AppIcons.minus,
               color: onMinus == null
                   ? AppColors.white.withValues(alpha: 0.5)
                   : AppColors.white,
-              size: 24.sp,
+              size: 28.sp,
             ),
           ),
           SizedBox(width: 14.w),
@@ -50,11 +51,11 @@ class QuantityPill extends StatelessWidget {
             onTap: onPlus,
             customBorder: const CircleBorder(),
             child: Icon(
-              Icons.add_circle_outline,
+              AppIcons.plus,
               color: onPlus == null
                   ? AppColors.white.withValues(alpha: 0.5)
                   : AppColors.white,
-              size: 24.sp,
+              size: 28.sp,
             ),
           ),
         ],

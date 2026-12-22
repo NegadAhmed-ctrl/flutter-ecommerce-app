@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../../core/utils/cache_helper.dart';
 import '../../../core/utils/flutter_toast.dart';
@@ -51,7 +52,7 @@ class AccountTab extends StatelessWidget {
                 SizedBox(height: 24.h),
                 Text(
                   'Welcome, ${_orNotAvailable(name)}',
-                  style: AppStyles.subtitle.copyWith(fontSize: 18.sp),
+                  style: AppStyles.sectionTitle,
                 ),
                 Text(
                   _orNotAvailable(email),
@@ -122,8 +123,11 @@ class AccountTab extends StatelessWidget {
                   height: 50.h,
                   child: OutlinedButton.icon(
                     onPressed: () => _confirmLogout(context),
-                    icon: const Icon(Icons.logout),
-                    label: const Text('Logout'),
+                    icon: Icon(AppIcons.logout, size: 24.sp),
+                    label: Text(
+                      'Logout',
+                      style: AppStyles.subtitle.copyWith(color: AppColors.red),
+                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.red,
                       side: const BorderSide(color: AppColors.red),
@@ -214,7 +218,7 @@ class _AccountField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppStyles.subtitle),
+          Text(label, style: AppStyles.sectionTitle),
           SizedBox(height: 10.h),
           Container(
             height: 54.h,
@@ -232,12 +236,12 @@ class _AccountField extends StatelessWidget {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppStyles.body,
+                    style: AppStyles.bodyLarge,
                   ),
                 ),
                 IconButton(
                   onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined),
+                  icon: Icon(AppIcons.edit, size: 24.sp),
                   color: AppColors.primary,
                 ),
               ],
@@ -287,7 +291,7 @@ class _EditDialogState extends State<_EditDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.title, style: AppStyles.subtitle),
+      title: Text(widget.title, style: AppStyles.sectionTitle),
       content: Form(
         key: _formKey,
         child: TextFormField(

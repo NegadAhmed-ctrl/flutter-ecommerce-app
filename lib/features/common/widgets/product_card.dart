@@ -4,11 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_formatters.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../commerce/data/models/product_model.dart';
 import 'favorite_button.dart';
 
-/// كارت المنتج في الـ Product list.
+/// كارت المنتج في الـ Product list والـ Search.
 /// القلب بيقرا من WishlistCubit، والـ "+" بياخد callback.
 class ProductCard extends StatelessWidget {
   final ProductModel product;
@@ -50,7 +51,7 @@ class ProductCard extends StatelessWidget {
                             Container(color: Colors.grey.shade200),
                         errorWidget: (_, __, ___) => Container(
                           color: Colors.grey.shade200,
-                          child: const Icon(Icons.broken_image_outlined),
+                          child: const Icon(AppIcons.brokenImage),
                         ),
                       ),
                     ),
@@ -64,7 +65,7 @@ class ProductCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(8.r),
+              padding: EdgeInsets.fromLTRB(8.w, 8.h, 8.w, 8.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -72,15 +73,33 @@ class ProductCard extends StatelessWidget {
                     product.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppStyles.body.copyWith(fontSize: 14.sp),
+                    style: AppStyles.body,
                   ),
                   Text(
                     product.description,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppStyles.body.copyWith(
-                      fontSize: 12.sp,
-                      color: AppColors.textDark.withValues(alpha: 0.6),
+                    style: AppStyles.muted.copyWith(fontSize: 12.sp),
+                  ),
+                  SizedBox(height: 4.h),
+                  // FittedBox: لو السعر طويل يصغر بدل ما يعمل overflow
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      children: [
+                        Text(
+                          AppFormatters.price(product.finalPrice),
+                          style: AppStyles.body,
+                        ),
+                        if (product.hasDiscount) ...[
+                          SizedBox(width: 8.w),
+                          Text(
+                            AppFormatters.number(product.price),
+                            style: AppStyles.oldPrice,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   SizedBox(height: 4.h),
@@ -88,43 +107,27 @@ class ProductCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          AppFormatters.price(product.finalPrice),
+                          'Review (${product.ratingsAverage})',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppStyles.body.copyWith(fontSize: 13.sp),
+                          style: AppStyles.body.copyWith(fontSize: 12.sp),
                         ),
-                      ),
-                      if (product.hasDiscount) ...[
-                        SizedBox(width: 6.w),
-                        Text(
-                          AppFormatters.number(product.price),
-                          style: AppStyles.body.copyWith(
-                            fontSize: 11.sp,
-                            color: AppColors.primary.withValues(alpha: 0.6),
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  SizedBox(height: 4.h),
-                  Row(
-                    children: [
-                      Text(
-                        'Review (${product.ratingsAverage})',
-                        style: AppStyles.body.copyWith(fontSize: 12.sp),
                       ),
                       SizedBox(width: 4.w),
-                      Icon(Icons.star, color: Colors.amber, size: 16.sp),
+                      Icon(AppIcons.star, color: Colors.amber, size: 16.sp),
                       const Spacer(),
                       InkWell(
                         onTap: onAddTap,
                         customBorder: const CircleBorder(),
-                        child: CircleAvatar(
-                          radius: 14.r,
-                          backgroundColor: AppColors.primary,
+                        child: Container(
+                          width: 30.r,
+                          height: 30.r,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
                           child: Icon(
-                            Icons.add,
+                            AppIcons.add,
                             color: AppColors.white,
                             size: 18.sp,
                           ),

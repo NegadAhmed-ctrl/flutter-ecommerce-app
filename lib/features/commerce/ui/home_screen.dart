@@ -5,14 +5,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_formatters.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../account/ui/account_tab.dart';
 import '../../cart/ui/cubit/cart_cubit.dart';
+import '../../common/utils/main_error_widget.dart';
+import '../../common/utils/main_loading_widget.dart';
 import '../../common/widgets/favorite_button.dart';
 import '../../common/widgets/main_header.dart';
 import '../../wishlist/ui/cubit/wishlist_cubit.dart';
 import '../../wishlist/ui/wishlist_tab.dart';
 import '../data/commerce_repo.dart';
+import '../data/models/category_model.dart';
 import '../data/models/product_model.dart';
 import 'categories_tab.dart';
 import 'cubit/categories_cubit.dart';
@@ -97,17 +102,17 @@ class _BottomNav extends StatelessWidget {
   const _BottomNav({required this.selectedIndex, required this.onTap});
 
   static const _icons = [
-    Icons.home_outlined,
-    Icons.grid_view_outlined,
-    Icons.favorite_border,
-    Icons.person_outline,
+    AppIcons.home,
+    AppIcons.categories,
+    AppIcons.wishlist,
+    AppIcons.account,
   ];
 
   static const _activeIcons = [
-    Icons.home,
-    Icons.grid_view,
-    Icons.favorite,
-    Icons.person,
+    AppIcons.homeActive,
+    AppIcons.categoriesActive,
+    AppIcons.wishlistActive,
+    AppIcons.accountActive,
   ];
 
   @override
@@ -116,7 +121,7 @@ class _BottomNav extends StatelessWidget {
       borderRadius: BorderRadius.vertical(top: Radius.circular(15.r)),
       child: Container(
         color: AppColors.primary,
-        padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 8.w),
+        padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
         child: SafeArea(
           top: false,
           child: Row(
@@ -136,7 +141,7 @@ class _BottomNav extends StatelessWidget {
                   ),
                   child: Icon(
                     isActive ? _activeIcons[i] : _icons[i],
-                    size: 24.sp,
+                    size: 26.sp,
                     color: isActive ? AppColors.primary : AppColors.white,
                   ),
                 ),
@@ -152,6 +157,13 @@ class _BottomNav extends StatelessWidget {
 // ---------------------------------------------------------------
 // Home tab
 // ---------------------------------------------------------------
+
+// المقاسات الثابتة لخلية الـ category: دايرة 100 + مساحة لسطرين اسم
+double get _categoryCircle => 100.r;
+double get _categoryNameHeight => 40.h;
+double get _categoryCellHeight => _categoryCircle + 8.h + _categoryNameHeight;
+double get _categoryRowsGap => 24.h;
+
 class _HomeTab extends StatelessWidget {
   final VoidCallback onOpenCategories;
 
@@ -159,169 +171,175 @@ class _HomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // الـ padding الأفقي على كل جزء لوحده، عشان القوايم الأفقية
+    // توصل لحرف الشاشة (الـ padding بتاعها جوه الـ ListView)
+    final side = EdgeInsets.symmetric(horizontal: 16.w);
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(vertical: 12.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const MainHeader(),
+          Padding(padding: side, child: const MainHeader()),
           SizedBox(height: 16.h),
-
-          const _BannerSlider(),
-          SizedBox(height: 20.h),
-
-          _SectionHeader(title: 'Categories', onViewAll: onOpenCategories),
-          SizedBox(height: 10.h),
-
-          // Categories من الـ API
+          Padding(padding: side, child: const _BannerSlider()),
+          SizedBox(height: 24.h),
+          Padding(
+            padding: side,
+            child: _SectionHeader(
+              title: 'Categories',
+              onViewAll: onOpenCategories,
+            ),
+          ),
+          SizedBox(height: 12.h),
           SizedBox(
-            height: 250.h,
+            height: _categoryCellHeight * 2 + _categoryRowsGap,
             child: BlocBuilder<CategoriesCubit, CategoriesState>(
               builder: (context, state) {
-                if (state is CategoriesLoading || state is CategoriesInitial) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
-                  );
-                }
                 if (state is CategoriesError) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(state.message, style: AppStyles.body),
-                        TextButton(
-                          onPressed: () =>
-                              context.read<CategoriesCubit>().getCategories(),
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
+                  return MainErrorWidget(
+                    message: state.message,
+                    onRetry: () =>
+                        context.read<CategoriesCubit>().getCategories(),
                   );
                 }
-                final categories = (state as CategoriesSuccess).categories;
-                return GridView.builder(
-                  scrollDirection: Axis.horizontal,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12.w,
-                    crossAxisSpacing: 8.h,
-                    mainAxisExtent: 100.w,
-                  ),
-                  itemCount: categories.length,
-                  itemBuilder: (context, index) {
-                    final category = categories[index];
+                if (state is! CategoriesSuccess) {
+                  return const MainLoadingWidget();
+                }
+                return _CategoriesRows(
+                  categories: state.categories,
+                  onTap: (category) {
                     // الضغط على category بيختارها ويفتح الـ Categories tab
-                    return InkWell(
-                      onTap: () {
-                        context
-                            .read<SubcategoriesCubit>()
-                            .getSubcategories(category.id);
-                        onOpenCategories();
-                      },
-                      child: Column(
-                        children: [
-                          // Image takes the remaining height so the cell never overflows
-                          Expanded(
-                            child: AspectRatio(
-                              aspectRatio: 1,
-                              child: ClipOval(
-                                child: CachedNetworkImage(
-                                  imageUrl: category.image,
-                                  fit: BoxFit.cover,
-                                  placeholder: (_, __) =>
-                                      Container(color: Colors.grey.shade200),
-                                  errorWidget: (_, __, ___) => Container(
-                                    color: Colors.grey.shade200,
-                                    child:
-                                        const Icon(Icons.broken_image_outlined),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 6.h),
-                          Text(
-                            category.name,
-                            style: AppStyles.body.copyWith(
-                              fontSize: 12.sp,
-                              color: AppColors.primary,
-                            ),
-                            maxLines: 2,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    );
+                    context
+                        .read<SubcategoriesCubit>()
+                        .getSubcategories(category.id);
+                    onOpenCategories();
                   },
                 );
               },
             ),
           ),
-          SizedBox(height: 16.h),
-
-          Text(
-            _homeSectionTitle,
-            style: AppStyles.title.copyWith(fontSize: 18.sp),
+          SizedBox(height: 24.h),
+          Padding(
+            padding: side,
+            child: Text(_homeSectionTitle, style: AppStyles.sectionTitle),
           ),
           SizedBox(height: 12.h),
-
-          // Products من الـ API
           SizedBox(
-            height: 230.h,
+            height: 250.h,
             child: BlocBuilder<ProductsCubit, ProductsState>(
               builder: (context, state) {
-                if (state is ProductsLoading || state is ProductsInitial) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
-                  );
-                }
                 if (state is ProductsError) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(state.message, style: AppStyles.body),
-                        TextButton(
-                          onPressed: () => context
-                              .read<ProductsCubit>()
-                              .getProducts(categoryId: _homeSectionCategoryId),
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
+                  return MainErrorWidget(
+                    message: state.message,
+                    onRetry: () => context
+                        .read<ProductsCubit>()
+                        .getProducts(categoryId: _homeSectionCategoryId),
                   );
                 }
-                final products = (state as ProductsSuccess).products;
-                if (products.isEmpty) {
+                if (state is! ProductsSuccess) {
+                  return const MainLoadingWidget();
+                }
+                if (state.products.isEmpty) {
                   return Center(
-                    child: Text('No products found', style: AppStyles.body),
+                    child: Text('No products yet', style: AppStyles.body),
                   );
                 }
                 return ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: products.length,
+                  padding: side,
+                  itemCount: state.products.length,
                   separatorBuilder: (_, __) => SizedBox(width: 16.w),
-                  itemBuilder: (context, index) {
-                    final product = products[index];
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(15.r),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              ProductDetailsScreen(product: product),
-                        ),
-                      ),
-                      child: _ProductCard(product: product),
-                    );
-                  },
+                  itemBuilder: (context, index) =>
+                      _HomeProductCard(product: state.products[index]),
                 );
               },
             ),
           ),
           SizedBox(height: 16.h),
         ],
+      ),
+    );
+  }
+}
+
+/// صفين categories بيتحركوا أفقي مع بعض. كل عمود فيه 2 categories.
+class _CategoriesRows extends StatelessWidget {
+  final List<CategoryModel> categories;
+  final ValueChanged<CategoryModel> onTap;
+
+  const _CategoriesRows({required this.categories, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final columns = (categories.length / 2).ceil();
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      itemCount: columns,
+      separatorBuilder: (_, __) => SizedBox(width: 16.w),
+      itemBuilder: (context, column) {
+        final first = categories[column * 2];
+        final second = column * 2 + 1 < categories.length
+            ? categories[column * 2 + 1]
+            : null;
+        return Column(
+          children: [
+            _CategoryCell(category: first, onTap: () => onTap(first)),
+            SizedBox(height: _categoryRowsGap),
+            if (second != null)
+              _CategoryCell(category: second, onTap: () => onTap(second))
+            else
+              SizedBox(height: _categoryCellHeight),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CategoryCell extends StatelessWidget {
+  final CategoryModel category;
+  final VoidCallback onTap;
+
+  const _CategoryCell({required this.category, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(15.r),
+      child: SizedBox(
+        width: _categoryCircle,
+        height: _categoryCellHeight,
+        child: Column(
+          children: [
+            // الدايرة مقاسها ثابت 100، مهما كان طول الاسم
+            ClipOval(
+              child: CachedNetworkImage(
+                imageUrl: category.image,
+                width: _categoryCircle,
+                height: _categoryCircle,
+                fit: BoxFit.cover,
+                placeholder: (_, __) => Container(color: Colors.grey.shade200),
+                errorWidget: (_, __, ___) => Container(
+                  color: Colors.grey.shade200,
+                  child: const Icon(AppIcons.brokenImage),
+                ),
+              ),
+            ),
+            SizedBox(height: 8.h),
+            SizedBox(
+              height: _categoryNameHeight,
+              child: Text(
+                category.name,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: AppStyles.body.copyWith(height: 1.2),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -336,17 +354,13 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: AppStyles.title.copyWith(fontSize: 18.sp)),
+        Expanded(child: Text(title, style: AppStyles.sectionTitle)),
         TextButton(
           onPressed: onViewAll,
           child: Text(
             'view all',
-            style: AppStyles.body.copyWith(
-              fontSize: 12.sp,
-              color: AppColors.primary,
-            ),
+            style: AppStyles.body.copyWith(color: AppColors.textDark),
           ),
         ),
       ],
@@ -354,75 +368,94 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _ProductCard extends StatelessWidget {
+/// كارت منتج في الـ Home: إطار رفيع، radius 15، والقلب جوه الصورة
+class _HomeProductCard extends StatelessWidget {
   final ProductModel product;
 
-  const _ProductCard({required this.product});
+  const _HomeProductCard({required this.product});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 158.w,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15.r),
-                    child: CachedNetworkImage(
-                      imageUrl: product.imageCover,
-                      fit: BoxFit.cover,
-                      placeholder: (_, __) =>
-                          Container(color: Colors.grey.shade200),
-                      errorWidget: (_, __, ___) => Container(
-                        color: Colors.grey.shade200,
-                        child: const Icon(Icons.broken_image_outlined),
+    return InkWell(
+      borderRadius: BorderRadius.circular(15.r),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ProductDetailsScreen(product: product),
+        ),
+      ),
+      child: Container(
+        width: 158.w,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15.r),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius:
+                          BorderRadius.vertical(top: Radius.circular(14.r)),
+                      child: CachedNetworkImage(
+                        imageUrl: product.imageCover,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) =>
+                            Container(color: Colors.grey.shade200),
+                        errorWidget: (_, __, ___) => Container(
+                          color: Colors.grey.shade200,
+                          child: const Icon(AppIcons.brokenImage),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  top: 8.r,
-                  right: 8.r,
-                  child: FavoriteButton(product: product, size: 16),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 6.h),
-          Text(
-            product.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppStyles.body.copyWith(
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primary,
-            ),
-          ),
-          SizedBox(height: 2.h),
-          Row(
-            children: [
-              Text(
-                'EGP ${product.finalPrice}',
-                style: AppStyles.body.copyWith(fontSize: 12.sp),
-              ),
-              if (product.hasDiscount) ...[
-                SizedBox(width: 6.w),
-                Text(
-                  '${product.price}',
-                  style: AppStyles.hint.copyWith(
-                    fontSize: 10.sp,
-                    decoration: TextDecoration.lineThrough,
+                  Positioned(
+                    top: 8.r,
+                    right: 8.r,
+                    child: FavoriteButton(product: product),
                   ),
-                ),
-              ],
-            ],
-          ),
-        ],
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(8.r),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppStyles.body,
+                  ),
+                  SizedBox(height: 2.h),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      children: [
+                        Text(
+                          AppFormatters.price(product.finalPrice),
+                          style: AppStyles.body,
+                        ),
+                        if (product.hasDiscount) ...[
+                          SizedBox(width: 8.w),
+                          Text(
+                            AppFormatters.number(product.price),
+                            style: AppStyles.oldPrice,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -452,8 +485,7 @@ class _BannerSliderState extends State<_BannerSlider> {
 
   @override
   Widget build(BuildContext context) {
-    // banner.png is 398x200 — match its ratio so the full image shows
-    // (it already contains its own page dots, so we don't draw extra ones).
+    // banner.png مقاسه 398x200 وفيه النقط بتاعته، فبنحافظ على نفس النسبة
     return AspectRatio(
       aspectRatio: 398 / 200,
       child: PageView.builder(

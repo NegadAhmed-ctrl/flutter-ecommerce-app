@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 
 class CustomTextFormField extends StatefulWidget {
@@ -43,7 +44,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         suffixIcon: widget.isPassword
             ? IconButton(
                 icon: Icon(
-                  _obscure ? Icons.visibility_off : Icons.visibility,
+                  _obscure ? AppIcons.eyeSlash : AppIcons.eye,
                   color: AppColors.grey,
                 ),
                 onPressed: () => setState(() => _obscure = !_obscure),
@@ -59,7 +60,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
   }
 
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(15.r),
-    borderSide: BorderSide(color: color),
-  );
+        borderRadius: BorderRadius.circular(15.r),
+        borderSide: BorderSide(color: color),
+      );
 }

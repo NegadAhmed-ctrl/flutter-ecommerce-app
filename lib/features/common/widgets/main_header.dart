@@ -3,11 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_routes.dart';
 import '../../../core/utils/app_styles.dart';
 
 /// Logo + search field + cart icon.
-/// بيستخدم في Home و Categories و Product list.
+/// بيستخدم في Home و Categories و Product list و Wishlist.
 class MainHeader extends StatelessWidget {
   const MainHeader({super.key});
 
@@ -32,14 +33,18 @@ class MainHeader extends StatelessWidget {
                     Navigator.pushNamed(context, AppRoutes.searchRoute),
                 child: Container(
                   height: 50.h,
-                  padding: EdgeInsets.symmetric(horizontal: 14.w),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
                   decoration: BoxDecoration(
                     border: Border.all(color: AppColors.primary),
                     borderRadius: BorderRadius.circular(25.r),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.search, color: AppColors.primary, size: 24.sp),
+                      Icon(
+                        AppIcons.search,
+                        color: AppColors.primary,
+                        size: 26.sp,
+                      ),
                       SizedBox(width: 10.w),
                       Expanded(
                         child: Text(
@@ -54,15 +59,13 @@ class MainHeader extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: 12.w),
             IconButton(
               onPressed: () =>
                   Navigator.pushNamed(context, AppRoutes.cartRoute),
-              icon: Icon(
-                Icons.shopping_cart_outlined,
-                color: AppColors.primary,
-                size: 28.sp,
-              ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              icon: Icon(AppIcons.cart, color: AppColors.primary, size: 28.sp),
             ),
           ],
         ),

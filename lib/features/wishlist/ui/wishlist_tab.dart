@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_formatters.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../commerce/data/models/product_model.dart';
 import '../../commerce/ui/product_details_screen.dart';
@@ -66,81 +67,63 @@ class _WishlistItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return HorizontalItemCard(
       imageUrl: product.imageCover,
+      title: product.title,
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => ProductDetailsScreen(product: product),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      // القلب على نفس سطر الاسم فوق على اليمين، والضغط عليه بيشيل المنتج
+      action: FavoriteButton(product: product),
+      bottom: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  product.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppStyles.subtitle.copyWith(fontSize: 15.sp),
-                ),
-              ),
-              SizedBox(width: 8.w),
-              // القلب هنا مليان، والضغط عليه بيشيل المنتج
-              FavoriteButton(product: product),
-            ],
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.bottomLeft,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (product.hasDiscount)
                     Text(
-                      AppFormatters.price(product.finalPrice),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppStyles.subtitle.copyWith(fontSize: 15.sp),
+                      AppFormatters.price(product.price),
+                      style: AppStyles.oldPrice,
                     ),
-                    if (product.hasDiscount)
-                      Text(
-                        AppFormatters.price(product.price),
-                        style: AppStyles.body.copyWith(
-                          fontSize: 11.sp,
-                          color: AppColors.primary.withValues(alpha: 0.6),
-                          decoration: TextDecoration.lineThrough,
-                        ),
-                      ),
-                  ],
+                  Text(
+                    AppFormatters.price(product.finalPrice),
+                    style: AppStyles.sectionTitle,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(width: 8.w),
+          SizedBox(
+            width: 110.w,
+            height: 38.h,
+            child: ElevatedButton(
+              onPressed: () => addToCartWithToast(context, product.id),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                padding: EdgeInsets.symmetric(horizontal: 8.w),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15.r),
                 ),
               ),
-              SizedBox(
-                width: 100.w,
-                height: 36.h,
-                child: ElevatedButton(
-                  onPressed: () => addToCartWithToast(context, product.id),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15.r),
-                    ),
-                  ),
-                  child: Text(
-                    'Add to Cart',
-                    style: AppStyles.body.copyWith(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.white,
-                    ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Add to Cart',
+                  style: AppStyles.body.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.white,
                   ),
                 ),
               ),
-            ],
+            ),
           ),
         ],
       ),
@@ -154,25 +137,26 @@ class _EmptyWishlist extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.favorite_border,
-            size: 80.sp,
-            color: AppColors.primary.withValues(alpha: 0.4),
-          ),
-          SizedBox(height: 16.h),
-          Text('Your wishlist is empty', style: AppStyles.subtitle),
-          SizedBox(height: 6.h),
-          Text(
-            'Tap the heart on any product to save it here.',
-            textAlign: TextAlign.center,
-            style: AppStyles.body.copyWith(
-              color: AppColors.textDark.withValues(alpha: 0.6),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              AppIcons.favorite,
+              size: 80.sp,
+              color: AppColors.primary.withValues(alpha: 0.4),
             ),
-          ),
-        ],
+            SizedBox(height: 16.h),
+            Text('Your wishlist is empty', style: AppStyles.sectionTitle),
+            SizedBox(height: 6.h),
+            Text(
+              'Tap the heart on any product to save it here.',
+              textAlign: TextAlign.center,
+              style: AppStyles.muted,
+            ),
+          ],
+        ),
       ),
     );
   }

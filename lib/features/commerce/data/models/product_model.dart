@@ -10,6 +10,7 @@ class ProductModel {
   final int ratingsQuantity;
   final int sold;
   final String categoryName;
+  final String brandName;
   final List<String> subcategoryIds;
 
   ProductModel({
@@ -24,6 +25,7 @@ class ProductModel {
     required this.ratingsQuantity,
     required this.sold,
     required this.categoryName,
+    required this.brandName,
     required this.subcategoryIds,
   });
 
@@ -55,6 +57,7 @@ class ProductModel {
       ratingsQuantity: (json['ratingsQuantity'] ?? 0).toInt(),
       sold: (json['sold'] ?? 0).toInt(),
       categoryName: json['category']?['name'] ?? '',
+      brandName: json['brand']?['name'] ?? '',
       subcategoryIds: subcategories
           .whereType<Map>()
           .map((e) => (e['_id'] ?? '').toString())

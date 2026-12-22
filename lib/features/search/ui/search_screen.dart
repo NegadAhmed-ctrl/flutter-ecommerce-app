@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../commerce/data/commerce_repo.dart';
 import '../../commerce/ui/product_details_screen.dart';
@@ -28,7 +29,7 @@ class SearchScreen extends StatelessWidget {
             backgroundColor: AppColors.white,
             surfaceTintColor: AppColors.white,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.primary),
+              icon: Icon(AppIcons.back, color: AppColors.primary, size: 26.sp),
               onPressed: () => Navigator.pop(context),
             ),
             titleSpacing: 0,
@@ -42,8 +43,8 @@ class SearchScreen extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: 'what do you search for?',
                   hintStyle: AppStyles.hint,
-                  prefixIcon:
-                      const Icon(Icons.search, color: AppColors.primary),
+                  prefixIcon: Icon(AppIcons.search,
+                      color: AppColors.primary, size: 24.sp),
                   contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(25.r),
@@ -74,13 +75,13 @@ class SearchScreen extends StatelessWidget {
                   }
                   if (state.query.isEmpty) {
                     return const _SearchMessage(
-                      icon: Icons.search,
+                      icon: AppIcons.search,
                       text: 'Search by product or category name',
                     );
                   }
                   if (state.results.isEmpty) {
                     return _SearchMessage(
-                      icon: Icons.search_off,
+                      icon: AppIcons.searchOff,
                       text: 'No results for "${state.query}"',
                     );
                   }

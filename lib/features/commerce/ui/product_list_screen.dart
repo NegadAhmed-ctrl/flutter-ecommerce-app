@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../common/utils/add_to_cart.dart';
 import '../../common/utils/main_error_widget.dart';
@@ -48,7 +49,7 @@ class ProductListScreen extends StatelessWidget {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: Icon(AppIcons.back, size: 26.sp),
                       color: AppColors.primary,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -59,7 +60,7 @@ class ProductListScreen extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppStyles.subtitle,
+                        style: AppStyles.sectionTitle,
                       ),
                     ),
                   ],
@@ -136,12 +137,12 @@ class _EmptyProducts extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.inventory_2_outlined,
+            AppIcons.emptyBox,
             size: 80.sp,
             color: AppColors.primary.withValues(alpha: 0.4),
           ),
           SizedBox(height: 16.h),
-          Text('No products yet', style: AppStyles.subtitle),
+          Text('No products yet', style: AppStyles.sectionTitle),
           SizedBox(height: 6.h),
           Text(
             'This section has no products right now.\nTry another one.',

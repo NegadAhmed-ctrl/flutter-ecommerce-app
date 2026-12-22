@@ -5,10 +5,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_formatters.dart';
-import '../../../core/utils/app_routes.dart';
+import '../../../core/utils/app_icons.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../../core/utils/flutter_toast.dart';
 import '../../cart/ui/cubit/cart_cubit.dart';
+import '../../common/widgets/back_app_bar.dart';
 import '../../common/widgets/favorite_button.dart';
 import '../../common/widgets/quantity_pill.dart';
 import '../data/models/product_model.dart';
@@ -43,38 +44,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     );
   }
 
-  TextStyle get _mutedStyle => AppStyles.body.copyWith(
-        color: AppColors.textDark.withValues(alpha: 0.6),
-      );
-
   @override
   Widget build(BuildContext context) {
     final total = product.finalPrice * quantity;
     return Scaffold(
       backgroundColor: AppColors.white,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        surfaceTintColor: AppColors.white,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text('Product Details', style: AppStyles.subtitle),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search, color: AppColors.primary),
-            onPressed: () =>
-                Navigator.pushNamed(context, AppRoutes.searchRoute),
-          ),
-          IconButton(
-            icon: const Icon(
-              Icons.shopping_cart_outlined,
-              color: AppColors.primary,
-            ),
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.cartRoute),
-          ),
-        ],
-      ),
+      appBar: const BackAppBar(title: 'Product Details'),
       body: SafeArea(
         child: Column(
           children: [
@@ -86,29 +61,51 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   children: [
                     _ImageSlider(product: product),
                     SizedBox(height: 16.h),
+                    Text(product.title, style: AppStyles.sectionTitle),
+                    SizedBox(height: 8.h),
 
-                    // Title & price
+                    // السعر على الشمال، والعداد لازق في اليمين على نفس الخط
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(product.title, style: AppStyles.subtitle),
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8.w,
+                            children: [
+                              Text(
+                                AppFormatters.price(product.finalPrice),
+                                style: AppStyles.sectionTitle,
+                              ),
+                              if (product.hasDiscount)
+                                Text(
+                                  AppFormatters.price(product.price),
+                                  style: AppStyles.oldPrice
+                                      .copyWith(fontSize: 14.sp),
+                                ),
+                            ],
+                          ),
                         ),
-                        SizedBox(width: 12.w),
-                        Text(
-                          AppFormatters.price(product.finalPrice),
-                          style: AppStyles.subtitle,
+                        SizedBox(width: 8.w),
+                        QuantityPill(
+                          quantity: quantity,
+                          onMinus: quantity > 1
+                              ? () => setState(() => quantity--)
+                              : null,
+                          onPlus: () => setState(() => quantity++),
                         ),
                       ],
                     ),
                     SizedBox(height: 12.h),
 
-                    // Sold, rating, quantity
-                    Row(
+                    // Sold + rating
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12.w,
+                      runSpacing: 8.h,
                       children: [
                         Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
+                            horizontal: 14.w,
                             vertical: 6.h,
                           ),
                           decoration: BoxDecoration(
@@ -119,35 +116,30 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           ),
                           child: Text(
                             '${AppFormatters.number(product.sold)} Sold',
-                            style: AppStyles.body.copyWith(fontSize: 12.sp),
+                            style: AppStyles.body,
                           ),
                         ),
-                        SizedBox(width: 12.w),
-                        Icon(Icons.star, color: Colors.amber, size: 20.sp),
-                        SizedBox(width: 4.w),
-                        Flexible(
-                          child: Text(
-                            '${product.ratingsAverage} '
-                            '(${AppFormatters.number(product.ratingsQuantity)})',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppStyles.body.copyWith(fontSize: 12.sp),
-                          ),
-                        ),
-                        const Spacer(),
-                        QuantityPill(
-                          quantity: quantity,
-                          onMinus: quantity > 1
-                              ? () => setState(() => quantity--)
-                              : null,
-                          onPlus: () => setState(() => quantity++),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              AppIcons.star,
+                              color: Colors.amber,
+                              size: 22.sp,
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              '${product.ratingsAverage} '
+                              '(${AppFormatters.number(product.ratingsQuantity)})',
+                              style: AppStyles.body,
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    SizedBox(height: 16.h),
+                    SizedBox(height: 20.h),
 
-                    // Description
-                    Text('Description', style: AppStyles.subtitle),
+                    Text('Description', style: AppStyles.sectionTitle),
                     SizedBox(height: 8.h),
                     Text(
                       product.description,
@@ -155,7 +147,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       overflow: isDescriptionExpanded
                           ? TextOverflow.visible
                           : TextOverflow.ellipsis,
-                      style: _mutedStyle,
+                      style: AppStyles.muted.copyWith(fontSize: 15.sp),
                     ),
                     InkWell(
                       onTap: () => setState(
@@ -167,11 +159,32 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           isDescriptionExpanded ? 'Read Less' : 'Read More',
                           style: AppStyles.body.copyWith(
                             fontWeight: FontWeight.w500,
-                            color: AppColors.primary,
                           ),
                         ),
                       ),
                     ),
+
+                    // brand و category بس لو موجودين (من غير size أو color)
+                    if (product.brandName.isNotEmpty ||
+                        product.categoryName.isNotEmpty) ...[
+                      SizedBox(height: 16.h),
+                      Wrap(
+                        spacing: 12.w,
+                        runSpacing: 8.h,
+                        children: [
+                          if (product.brandName.isNotEmpty)
+                            _InfoChip(
+                              icon: AppIcons.brand,
+                              label: product.brandName,
+                            ),
+                          if (product.categoryName.isNotEmpty)
+                            _InfoChip(
+                              icon: AppIcons.category,
+                              label: product.categoryName,
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -182,54 +195,67 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               child: Row(
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('Total price', style: _mutedStyle),
-                      SizedBox(height: 4.h),
-                      Text(
-                        AppFormatters.price(total),
-                        style: AppStyles.subtitle.copyWith(fontSize: 18.sp),
-                      ),
-                    ],
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Total price', style: AppStyles.muted),
+                        SizedBox(height: 4.h),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            AppFormatters.price(total),
+                            style: AppStyles.sectionTitle,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   SizedBox(width: 16.w),
-                  Expanded(
-                    child: SizedBox(
-                      height: 48.h,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20.r),
-                          ),
-                        ),
-                        // الزرار مقفول لحد ما الـ request يخلص
-                        onPressed: isAdding ? null : _addToCart,
-                        icon: isAdding
-                            ? SizedBox(
-                                width: 20.r,
-                                height: 20.r,
-                                child: const CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.white,
-                                ),
-                              )
-                            : Icon(
-                                Icons.add_shopping_cart,
-                                color: AppColors.white,
-                                size: 20.sp,
-                              ),
-                        label: Text(
-                          'Add to cart',
-                          style: AppStyles.body.copyWith(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.white,
-                          ),
+                  SizedBox(
+                    width: 240.w,
+                    height: 48.h,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        padding: EdgeInsets.symmetric(horizontal: 12.w),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20.r),
                         ),
                       ),
+                      // الزرار مقفول لحد ما الـ request يخلص
+                      onPressed: isAdding ? null : _addToCart,
+                      child: isAdding
+                          ? SizedBox(
+                              width: 22.r,
+                              height: 22.r,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.white,
+                              ),
+                            )
+                          : FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    AppIcons.addToCart,
+                                    color: AppColors.white,
+                                    size: 24.sp,
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Text(
+                                    'Add to cart',
+                                    style: AppStyles.button.copyWith(
+                                      color: AppColors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -242,12 +268,43 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 }
 
+class _InfoChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _InfoChip({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+      decoration: BoxDecoration(
+        color: AppColors.sidebarBackground,
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18.sp, color: AppColors.primary),
+          SizedBox(width: 6.w),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppStyles.body,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ImageSlider extends StatefulWidget {
   final ProductModel product;
 
   const _ImageSlider({required this.product});
-
-  List<String> get images => product.galleryImages;
 
   @override
   State<_ImageSlider> createState() => _ImageSliderState();
@@ -256,6 +313,8 @@ class _ImageSlider extends StatefulWidget {
 class _ImageSliderState extends State<_ImageSlider> {
   final PageController _controller = PageController();
   int _currentIndex = 0;
+
+  List<String> get images => widget.product.galleryImages;
 
   @override
   void dispose() {
@@ -278,46 +337,60 @@ class _ImageSliderState extends State<_ImageSlider> {
           children: [
             PageView.builder(
               controller: _controller,
-              itemCount: widget.images.length,
+              itemCount: images.length,
               onPageChanged: (i) => setState(() => _currentIndex = i),
               itemBuilder: (context, i) => CachedNetworkImage(
-                imageUrl: widget.images[i],
+                imageUrl: images[i],
                 fit: BoxFit.contain,
                 width: double.infinity,
                 placeholder: (_, __) => Container(color: Colors.grey.shade100),
                 errorWidget: (_, __, ___) => Container(
                   color: Colors.grey.shade100,
-                  child: const Icon(Icons.broken_image_outlined),
+                  child: const Icon(AppIcons.brokenImage),
                 ),
               ),
             ),
             Positioned(
               top: 12.r,
               right: 12.r,
-              child: FavoriteButton(product: widget.product, size: 20),
+              child: FavoriteButton(product: widget.product, size: 24),
             ),
-            if (widget.images.length > 1)
+            if (images.length > 1)
               Positioned(
                 bottom: 12.h,
                 left: 0,
                 right: 0,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(widget.images.length, (i) {
-                    final isActive = i == _currentIndex;
-                    // الـ active: pill عريض أزرق، الباقي: نقط outlined
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: EdgeInsets.symmetric(horizontal: 3.w),
-                      width: isActive ? 24.w : 8.r,
-                      height: 8.r,
-                      decoration: BoxDecoration(
-                        color: isActive ? AppColors.primary : AppColors.white,
-                        borderRadius: BorderRadius.circular(4.r),
-                        border: Border.all(color: AppColors.primary),
-                      ),
-                    );
-                  }),
+                child: Center(
+                  // خلفية غامقة شفافة ورا النقط عشان تبان على أي صورة
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 6.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: List.generate(images.length, (i) {
+                        final isActive = i == _currentIndex;
+                        // الـ active: pill عريض أزرق، الباقي: نقط بيضا
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: EdgeInsets.symmetric(horizontal: 3.w),
+                          width: isActive ? 24.w : 8.r,
+                          height: 8.r,
+                          decoration: BoxDecoration(
+                            color:
+                                isActive ? AppColors.primary : AppColors.white,
+                            borderRadius: BorderRadius.circular(4.r),
+                            border: Border.all(color: AppColors.white),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
                 ),
               ),
           ],
