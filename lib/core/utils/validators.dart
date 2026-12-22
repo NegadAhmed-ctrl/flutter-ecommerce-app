@@ -8,16 +8,6 @@ class AppValidators {
     return null;
   }
 
-  static String? validateUsername(String? val) {
-    final usernameRegex = RegExp(r'^[a-zA-Z0-9_]{3,}$');
-    if (val == null || val.trim().isEmpty) {
-      return 'this field is required';
-    } else if (!usernameRegex.hasMatch(val)) {
-      return 'enter valid username';
-    }
-    return null;
-  }
-
   static String? validateEmail(String? val) {
     final emailRegex = RegExp(r'^[\w\.-]+@[\w\.-]+\.\w{2,}$');
     if (val == null || val.trim().isEmpty) {
@@ -43,15 +33,6 @@ class AppValidators {
       return 'this field is required';
     } else if (val.length < 8) {
       return 'password must be at least 8 characters';
-    }
-    return null;
-  }
-
-  static String? validateConfirmPassword(String? val, String password) {
-    if (val == null || val.isEmpty) {
-      return 'this field is required';
-    } else if (val != password) {
-      return 'passwords do not match';
     }
     return null;
   }

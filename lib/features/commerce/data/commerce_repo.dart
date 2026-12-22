@@ -34,6 +34,31 @@ class CommerceRepo {
     );
   }
 
+  /// كل المنتجات (56 منتج على صفحتين): الـ API بيرجع 40 بس في الصفحة
+  /// افتراضياً، فبنلف على الصفحات لحد metadata.numberOfPages.
+  Future<List<ProductModel>> getAllProducts() async {
+    try {
+      final products = <ProductModel>[];
+      var page = 1;
+      var numberOfPages = 1;
+      do {
+        final res = await _dio.get(
+          ApiConstants.products,
+          queryParameters: {'page': page},
+        );
+        final List data = res.data['data'] ?? [];
+        products.addAll(
+          data.map((e) => ProductModel.fromJson(e as Map<String, dynamic>)),
+        );
+        numberOfPages = (res.data['metadata']?['numberOfPages'] ?? 1).toInt();
+        page++;
+      } while (page <= numberOfPages);
+      return products;
+    } on DioException catch (e) {
+      throw Exception(ApiClient.errorMessage(e));
+    }
+  }
+
   Future<List<T>> _get<T>(
     String path,
     T Function(Map<String, dynamic>) fromJson, {

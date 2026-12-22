@@ -7,4 +7,5 @@ class ApiConstants {
   static const String products = '/products';
   static const String cart = '/cart';
   static const String wishlist = '/wishlist';
+  static const String updateMe = '/users/updateMe';
 }

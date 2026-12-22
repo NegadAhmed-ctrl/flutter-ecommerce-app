@@ -26,27 +26,31 @@ class MainHeader extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              // الـ search هيشتغل في Stage 6
-              child: Container(
-                height: 50.h,
-                padding: EdgeInsets.symmetric(horizontal: 14.w),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.primary),
-                  borderRadius: BorderRadius.circular(25.r),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.search, color: AppColors.primary, size: 24.sp),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: Text(
-                        'what do you search for?',
-                        style: AppStyles.hint,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+              // الضغط على الـ search field بيفتح شاشة الـ Search
+              child: GestureDetector(
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.searchRoute),
+                child: Container(
+                  height: 50.h,
+                  padding: EdgeInsets.symmetric(horizontal: 14.w),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.primary),
+                    borderRadius: BorderRadius.circular(25.r),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.search, color: AppColors.primary, size: 24.sp),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Text(
+                          'what do you search for?',
+                          style: AppStyles.hint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

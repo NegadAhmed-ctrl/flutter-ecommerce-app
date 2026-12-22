@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../utils/api_constants.dart';
 import '../utils/cache_helper.dart';
+import '../utils/session_manager.dart';
 
 /// Dio واحد بيستخدمه كل الـ repos في الـ app.
 class ApiClient {
@@ -28,6 +29,20 @@ class ApiClient {
             options.headers['token'] = token;
           }
           handler.next(options);
+        },
+        onError: (e, handler) {
+          final sentToken = e.requestOptions.headers['token'];
+          // 401 يعني الـ token بقى مش صالح، بس لو الطلب كان معاه token.
+          // (الـ signin بباسورد غلط بيرجع 401 برضه، بس من غير token، فده
+          // بيفضل error عادي يظهر في toast).
+          // المقارنة بالـ token المحفوظ: أول 401 بيمسح الـ token، فلو كذا
+          // طلب رجعوا 401 مع بعض، الباقيين مش هيطابقوا وهيتجاهلوا.
+          if (e.response?.statusCode == 401 &&
+              sentToken != null &&
+              sentToken == CacheHelper.getToken()) {
+            SessionManager.logout(message: 'Please login again');
+          }
+          handler.next(e);
         },
       ),
     );

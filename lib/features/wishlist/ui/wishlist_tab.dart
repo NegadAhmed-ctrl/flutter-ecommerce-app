@@ -5,10 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_formatters.dart';
 import '../../../core/utils/app_styles.dart';
-import '../../../core/utils/flutter_toast.dart';
-import '../../cart/ui/cubit/cart_cubit.dart';
 import '../../commerce/data/models/product_model.dart';
 import '../../commerce/ui/product_details_screen.dart';
+import '../../common/utils/add_to_cart.dart';
 import '../../common/utils/main_error_widget.dart';
 import '../../common/utils/main_loading_widget.dart';
 import '../../common/widgets/favorite_button.dart';
@@ -62,16 +61,6 @@ class _WishlistItemCard extends StatelessWidget {
   final ProductModel product;
 
   const _WishlistItemCard({required this.product});
-
-  Future<void> _addToCart(BuildContext context) async {
-    final error = await context.read<CartCubit>().addToCart(product.id);
-    if (!context.mounted) return;
-    ToastUtils.showToast(
-      context,
-      message: error ?? 'Added to cart',
-      isError: error != null,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +122,7 @@ class _WishlistItemCard extends StatelessWidget {
                 width: 100.w,
                 height: 36.h,
                 child: ElevatedButton(
-                  onPressed: () => _addToCart(context),
+                  onPressed: () => addToCartWithToast(context, product.id),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: EdgeInsets.zero,

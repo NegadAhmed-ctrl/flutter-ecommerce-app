@@ -11,12 +11,18 @@ class CartCubit extends Cubit<CartState> {
   /// true طول ما فيه request شغال، عشان نمنع الضغط المتكرر
   bool _isBusy = false;
 
+  /// بيزيد مع reset()، عشان أي request كان شغال قبل الـ logout يتجاهل
+  int _session = 0;
+
   Future<void> getCart() async {
     if (state is! CartSuccess) emit(CartLoading());
+    final session = _session;
     try {
       final cart = await _repo.getCart();
+      if (session != _session) return;
       emit(CartSuccess(cart));
     } catch (e) {
+      if (session != _session) return;
       emit(CartError(_message(e)));
     }
   }
@@ -42,14 +48,19 @@ class CartCubit extends Cubit<CartState> {
     return _runAction(() => _repo.removeItem(productId));
   }
 
-  /// يمسح الـ cart من الـ app بس (هيستخدم في الـ logout في Stage 6)
-  void reset() => emit(CartInitial());
+  /// يمسح الـ cart من الـ app بس (للـ logout)
+  void reset() {
+    _session++;
+    _isBusy = false;
+    emit(CartInitial());
+  }
 
   // نفس الخطوات لكل action: نقفل الزراير، ننفذ، وبعدين GET /cart
   // ونعرض رده هو (رد الـ POST فيه الـ product مجرد id).
   Future<String?> _runAction(Future<void> Function() action) async {
     if (_isBusy) return 'Please wait...';
     _isBusy = true;
+    final session = _session;
     final current = state;
     if (current is CartSuccess) {
       emit(CartSuccess(current.cart, isUpdating: true));
@@ -57,9 +68,11 @@ class CartCubit extends Cubit<CartState> {
     try {
       await action();
       final cart = await _repo.getCart();
+      if (session != _session) return null;
       emit(CartSuccess(cart));
       return null;
     } catch (e) {
+      if (session != _session) return null;
       // نرجع للـ cart اللي كانت معروضة قبل الـ action،
       // ولو مكانتش اتحملت أصلاً نحاول نحملها
       if (current is CartSuccess) {
@@ -69,7 +82,7 @@ class CartCubit extends Cubit<CartState> {
       }
       return _message(e);
     } finally {
-      _isBusy = false;
+      if (session == _session) _isBusy = false;
     }
   }
 

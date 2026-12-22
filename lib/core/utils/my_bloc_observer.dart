@@ -1,44 +1,44 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-// El-Class dah biwereth men BlocObserver 3ashan y-monitor kull el-Blocs w el-Cubits fel-app
+// بيراقب كل الـ Blocs والـ Cubits في الـ app ويطبع اللي بيحصل في الـ console
 class MyBlocObserver extends BlocObserver {
-  // Bi اشتغل awel ma ay Bloc aw Cubit yetkarren (Create)
+  // أول ما أي Bloc أو Cubit يتعمل
   @override
   void onCreate(BlocBase bloc) {
     super.onCreate(bloc);
     debugPrint('onCreate -- ${bloc.runtimeType}');
   }
 
-  // Bi اشتغل awel ma t-send Event gded l-el-Bloc
+  // لما event جديد يتبعت لـ Bloc
   @override
   void onEvent(Bloc bloc, Object? event) {
     super.onEvent(bloc, event);
     debugPrint('onEvent -- ${bloc.runtimeType}, $event');
   }
 
-  // Bi اشتغل لما الـ State t-atghayar (Old State -> New State)
+  // لما الـ state تتغير (القديمة -> الجديدة)
   @override
   void onChange(BlocBase bloc, Change change) {
     super.onChange(bloc, change);
     debugPrint('onChange -- ${bloc.runtimeType}, $change');
   }
 
-  // Bi اشتغل لما y7sal Transition بين State w State fe el-Bloc
+  // لما يحصل transition بين state والتانية في Bloc
   @override
   void onTransition(Bloc bloc, Transition transition) {
     super.onTransition(bloc, transition);
     debugPrint('onTransition -- ${bloc.runtimeType}, $transition');
   }
 
-  // Bi اشتغل لما y7sal Error gwa ay Bloc aw Cubit
+  // لما يحصل error جوه أي Bloc أو Cubit
   @override
   void onError(BlocBase bloc, Object error, StackTrace stackTrace) {
     debugPrint('onError -- ${bloc.runtimeType}, $error');
     super.onError(bloc, error, stackTrace);
   }
 
-  // Bi اشتغل لما el-Bloc y-atqafel (Close/Dispose)
+  // لما الـ Bloc يتقفل (close)
   @override
   void onClose(BlocBase bloc) {
     super.onClose(bloc);

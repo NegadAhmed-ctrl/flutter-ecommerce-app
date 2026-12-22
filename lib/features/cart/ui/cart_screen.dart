@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_formatters.dart';
+import '../../../core/utils/app_routes.dart';
 import '../../../core/utils/app_styles.dart';
 import '../../../core/utils/flutter_toast.dart';
 import '../../common/utils/main_error_widget.dart';
@@ -31,10 +32,10 @@ class CartScreen extends StatelessWidget {
         ),
         title: Text('Cart', style: AppStyles.subtitle),
         actions: [
-          // الـ search هيشتغل في Stage 6
           IconButton(
             icon: const Icon(Icons.search, color: AppColors.primary),
-            onPressed: () {},
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.searchRoute),
           ),
         ],
       ),

@@ -61,10 +61,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         ),
         title: Text('Product Details', style: AppStyles.subtitle),
         actions: [
-          // الـ search هيشتغل في Stage 6
           IconButton(
             icon: const Icon(Icons.search, color: AppColors.primary),
-            onPressed: () {},
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.searchRoute),
           ),
           IconButton(
             icon: const Icon(

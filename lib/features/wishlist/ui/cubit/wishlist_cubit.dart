@@ -80,7 +80,7 @@ class WishlistCubit extends Cubit<WishlistState> {
     }
   }
 
-  /// يمسح الـ wishlist من الـ app بس (للـ logout في Stage 6)
+  /// يمسح الـ wishlist من الـ app بس (للـ logout)
   void reset() {
     _session++;
     _saved = [];

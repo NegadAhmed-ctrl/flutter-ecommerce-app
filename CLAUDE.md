@@ -24,16 +24,17 @@ Final project of the Route Academy diploma. I am a student: the goal is that I u
 - Protected endpoints (cart, wishlist): send the token in a header named `token`, not `Authorization: Bearer`. Check each endpoint's real response before writing its model.
 
 ## Current state
-- Home: categories and Electronics products from the API. Cart icon opens Cart, "view all" opens the Categories tab, tapping a category opens that tab with it selected. Tapping a product opens its details.
-- Shared (Stage 2): Poppins via google_fonts, `AppColors.textDark` for text, `ApiClient` (one Dio, `token` header interceptor, `errorMessage`), `MainHeader` in Home, Categories and Product list.
-- Auth (Stage 1) is done: `AuthRepo`, `AuthCubit`, `CacheHelper` (init, saveToken, getToken, clearToken). Login and Register call the API and save the token before `AuthSuccess`. Errors read `errors.msg` first, then `message`.
-- Splash is the `initialRoute`: saved token -> Home, otherwise Login. There is no logout yet (Stage 6).
-- CategoriesTab: real categories (shared `CategoriesCubit`) + subcategories (`SubcategoriesCubit`, ignores stale responses). Subcategory tiles show an icon (no image in the API). Tile tap opens ProductListScreen filtered by subcategory; "Shop Now" opens all products of the category.
-- ProductListScreen(categoryId, subcategoryId?, title): products by `category[in]`, subcategory filtered in the app, loading/error/empty states, uses `ProductCard`.
-- ProductDetailsScreen(product): real data, image slider, Read More, quantity, total. Opened with `MaterialPageRoute`; `productRoute` removed. Heart works (FavoriteButton).
-- Cart (Stage 4): `features/cart` (CartModel, CartRepo, CartCubit above MaterialApp, CartScreen). Loaded when Home opens. Add from Details (with quantity) and from "+" on ProductCard; change quantity and delete in CartScreen. Total comes from the API. Check Out shows "Coming soon".
-- Wishlist (Stage 5): `features/wishlist` (WishlistRepo, WishlistCubit above MaterialApp with `toggle` and `reset`, WishlistTab). Loaded when Home opens. `FavoriteButton` is the heart in Home, Product list, Details and Wishlist; it changes at once and rolls back with a toast on failure. `HorizontalItemCard` is the shared Cart/Wishlist card frame.
-- Account: does not exist.
+All 6 stages are done.
+- Auth: Login/Register on the API. `CacheHelper` saves the token, name, email, and phone (phone only after register or an update; never the password). Splash: token -> Home, otherwise Login.
+- `ApiClient`: one Dio, adds the `token` header, `errorMessage()`. A 401 on a request that carried the current token calls `SessionManager.logout(message: 'Please login again')` once. A 401 without a token (wrong password on signin) stays a normal error.
+- `SessionManager` (`core/utils/session_manager.dart`): `navigatorKey` on MaterialApp; `logout()` clears all user data, resets CartCubit and WishlistCubit, and goes to Login with no back stack.
+- Home: banner, categories, Electronics products. `MainHeader` (logo, search opens SearchScreen, cart icon) in Home, Categories, Product list, Wishlist.
+- Categories tab: real categories + subcategories (`/subcategories?category=`). Tile opens ProductListScreen filtered by subcategory; "Shop Now" opens all products of the category.
+- ProductListScreen and ProductDetailsScreen: real data, opened with `MaterialPageRoute`.
+- Cart (`features/cart`) and Wishlist (`features/wishlist`): cubits above MaterialApp, loaded when Home opens, both have `reset()`. `FavoriteButton` is the only heart. `addToCartWithToast` is shared.
+- Account tab (`features/account`): name, email, phone from the cache ("Not available" if missing), editable through PUT /users/updateMe (only the changed field). Password and address show "Coming soon". Logout with confirmation.
+- Search (`features/search`): loads all product pages once, filters by title and category name in the app, 300 ms debounce. Opened from MainHeader and the search icons in Details and Cart.
+- Tests: `test/widget_test.dart` tests `AppValidators`.
 
 ## Known bugs
 - `/categories/{id}/subcategories` returns Men's Fashion's 2 subcategories for every id (API bug). Use `/subcategories?category={id}`.
@@ -45,6 +46,6 @@ Details for each stage are in `STAGES.md`; read only the one I name.
 - [x] 3. Products list + Product details with the tapped product
 - [x] 4. Cart: add, remove, change quantity, real total
 - [x] 5. Wishlist
-- [ ] 6. Account + Search, then a final check against Figma
+- [x] 6. Account + Search, then a final check against Figma
 
 Tick a stage when it is done and update "Current state".

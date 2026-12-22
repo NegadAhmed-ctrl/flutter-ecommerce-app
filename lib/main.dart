@@ -5,6 +5,7 @@ import 'package:flutter_application_1/features/cart/data/cart_repo.dart';
 import 'package:flutter_application_1/features/cart/ui/cart_screen.dart';
 import 'package:flutter_application_1/features/cart/ui/cubit/cart_cubit.dart';
 import 'package:flutter_application_1/features/commerce/ui/home_screen.dart';
+import 'package:flutter_application_1/features/search/ui/search_screen.dart';
 import 'package:flutter_application_1/features/splash/splash_screen.dart';
 import 'package:flutter_application_1/features/wishlist/data/wishlist_repo.dart';
 import 'package:flutter_application_1/features/wishlist/ui/cubit/wishlist_cubit.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'core/utils/app_routes.dart';
 import 'core/utils/app_theme.dart';
 import 'core/utils/cache_helper.dart';
+import 'core/utils/session_manager.dart';
 import 'core/utils/my_bloc_observer.dart';
 
 Future<void> main() async {
@@ -41,6 +43,8 @@ class MyApp extends StatelessWidget {
         builder: (context, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
+            // بيخلي SessionManager يعمل navigation من أي حتة (زي الـ 401)
+            navigatorKey: SessionManager.navigatorKey,
             initialRoute: AppRoutes.splashRoute,
             routes: {
               AppRoutes.splashRoute: (context) => const SplashScreen(),
@@ -48,6 +52,7 @@ class MyApp extends StatelessWidget {
               AppRoutes.registerRoute: (context) => const RegisterScreen(),
               AppRoutes.homeRoute: (context) => const HomeScreen(),
               AppRoutes.cartRoute: (context) => const CartScreen(),
+              AppRoutes.searchRoute: (context) => const SearchScreen(),
             },
             theme: AppTheme.lightTheme,
           );

@@ -13,10 +13,10 @@ End of every stage:
 - `GET /categories/{id}/subcategories` returns `_id`, `name`, `slug`, `category`. There is NO image.
 - (checked in Stage 2) `/categories/{id}/subcategories` returns the same 2 Men's Fashion subcategories for every id. `GET /subcategories?category={id}` returns the right ones (60 in total).
 - There are 10 categories, but the 50 products on page 1 (of 56) belong only to Men's Fashion, Women's Fashion and Electronics. Expect empty categories; show "No products yet".
-- `GET /products` returns at most 50 per page (56 total, 2 pages). Use `page` for the rest; `metadata.numberOfPages` gives the count.
+- `GET /products` returns 40 per page by default (`limit` can raise it to 50 at most); 56 total, so 2 pages (40 + 16). Use `page` for the rest; `metadata.numberOfPages` gives the count. (Corrected in Stage 6.)
 - Product also has: `images` (list), `sold`, `ratingsQuantity`, `quantity`, `subcategory` (list of objects with `_id`), `brand`. `priceAfterDiscount` is only on some products. There is no size field, and `availableColors` is only on some products.
 - `GET /products?keyword=shirt` returned nothing, so do not rely on it for search.
-- `/cart`, `/wishlist`, `/addresses` and `/users/updateMe` need the `token` header and return 401 without it. `/cart` and `/wishlist` responses were checked in Stage 4 (see Stages 4 and 5); `/addresses` and `/users/updateMe` were NOT checked.
+- `/cart`, `/wishlist`, `/addresses` and `/users/updateMe` need the `token` header and return 401 without it. `/cart` and `/wishlist` responses were checked in Stage 4 (see Stages 4 and 5); `/users/updateMe` was checked in Stage 6 (see Stage 6); `/addresses` was NOT checked.
 - Errors come as `message`, or as `errors.msg` with `message: "fail"`. Read `errors.msg` first.
 
 ## Stage 2: Shared UI + Categories
@@ -67,6 +67,11 @@ End of every stage:
 - Test: tap a heart in the list; it is filled in Details and the product is in the Wishlist tab.
 
 ## Stage 6: Account + Search + final check
+- Real responses (checked in Stage 6 with a test account):
+  - `PUT /users/updateMe` accepts one field alone (`{"name"}`, `{"email"}` or `{"phone"}`) or several. Response: 200 `{"message":"success","user":{"name","email","role"}}`. There is no `phone` in the response.
+  - The server does not check the name length (`"ab"` was accepted), so the app validates it. Phone must be Egyptian (`errors.msg: "accept only egypt phone numbers"`). An email that is taken returns 400 `errors.msg: "E-mail already in use"`.
+  - The old token keeps working after an update (cart and wishlist still return 200), and signin works with the new email.
+  - Invalid token: 401 `{"statusMsg":"fail","message":"Invalid Token. please login again"}`. Wrong password on signin is also 401 (`"Incorrect email or password"`), but that request has no token.
 - `CacheHelper`: also save name, email and phone (never the password). Save them on login and register; phone is only known after register or an update.
 - `features/account/ui/account_tab.dart`: as in DESIGN.md. Name, email and phone are editable through PUT /users/updateMe; send only the changed field and update the cache on success. Password and address show "Coming soon".
 - Logout: confirm, clear all saved user data, reset the Cart and Wishlist cubits, go to Login and remove the back stack.

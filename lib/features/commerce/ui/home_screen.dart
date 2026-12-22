@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/utils/app_assets.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../../core/utils/app_styles.dart';
+import '../../account/ui/account_tab.dart';
 import '../../cart/ui/cubit/cart_cubit.dart';
 import '../../common/widgets/favorite_button.dart';
 import '../../common/widgets/main_header.dart';
@@ -73,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _HomeTab(onOpenCategories: _openCategoriesTab),
               const CategoriesTab(),
               const WishlistTab(),
-              const Center(child: Text('Account')),
+              const AccountTab(),
             ],
           ),
         ),
@@ -126,14 +127,16 @@ class _BottomNav extends StatelessWidget {
                 onTap: () => onTap(i),
                 behavior: HitTestBehavior.opaque,
                 child: Container(
-                  padding: EdgeInsets.all(10.r),
+                  // الـ active: icon أزرق جوه دايرة بيضا 40
+                  width: 40.r,
+                  height: 40.r,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isActive ? AppColors.white : Colors.transparent,
                   ),
                   child: Icon(
                     isActive ? _activeIcons[i] : _icons[i],
-                    size: 26.sp,
+                    size: 24.sp,
                     color: isActive ? AppColors.primary : AppColors.white,
                   ),
                 ),
@@ -298,7 +301,7 @@ class _HomeTab extends StatelessWidget {
                 return ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: products.length,
-                  separatorBuilder: (_, __) => SizedBox(width: 12.w),
+                  separatorBuilder: (_, __) => SizedBox(width: 16.w),
                   itemBuilder: (context, index) {
                     final product = products[index];
                     return InkWell(
@@ -359,7 +362,7 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 150.w,
+      width: 158.w,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
