@@ -4,22 +4,24 @@ import 'package:flutter_application_1/features/auth/ui/register_screen.dart';
 import 'package:flutter_application_1/features/commerce/ui/cart_screen.dart';
 import 'package:flutter_application_1/features/commerce/ui/home_screen.dart';
 import 'package:flutter_application_1/features/commerce/ui/product_details_screen.dart';
+import 'package:flutter_application_1/features/splash/splash_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'core/utils/app_routes.dart';
 import 'core/utils/app_theme.dart';
+import 'core/utils/cache_helper.dart';
 import 'core/utils/my_bloc_observer.dart';
-// import الـ screens بتاعتك هنا بعد ما تعملها
 
-void main() {
+Future<void> main() async {
+  // لازم قبل أي await في main عشان الـ plugins (shared_preferences) تشتغل
+  WidgetsFlutterBinding.ensureInitialized();
+  await CacheHelper.init();
   Bloc.observer = MyBlocObserver();
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  final bool isLoggedIn;
-
-  const MyApp({super.key, this.isLoggedIn = false});
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +32,9 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          initialRoute: AppRoutes.homeRouteName,
+          initialRoute: AppRoutes.splashRoute,
           routes: {
+            AppRoutes.splashRoute: (context) => const SplashScreen(),
             AppRoutes.loginRoute: (context) => const LoginScreen(),
             AppRoutes.registerRoute: (context) => const RegisterScreen(),
             AppRoutes.homeRoute: (context) => const HomeScreen(),

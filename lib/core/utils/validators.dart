@@ -1,6 +1,10 @@
 class AppValidators {
   static String? validateFullName(String? val) {
-    if (val == null || val.trim().isEmpty) return 'this field is required';
+    if (val == null || val.trim().isEmpty) {
+      return 'this field is required';
+    } else if (val.trim().length < 3) {
+      return 'name must be at least 3 characters';
+    }
     return null;
   }
 

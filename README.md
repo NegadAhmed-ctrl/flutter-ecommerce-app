@@ -1,32 +1,17 @@
-# Flutter E-Commerce App
+# flutter_application_1
 
-E-commerce mobile app built with Flutter as part of the Route Mobile Development Diploma. Work in progress.
+A new Flutter project.
 
-## Features
-- Splash, login and register screens with form validation
-- Home screen with banner, categories and products
-- Categories tab, product list and product details screens
-- Cart screen
+## Getting Started
 
-## Tech stack
-- Flutter / Dart
-- State management: `flutter_bloc` (Cubit)
-- Networking: `dio` with the Route e-commerce API
-- `flutter_screenutil`, `cached_network_image`, `shared_preferences`
+This project is a starting point for a Flutter application.
 
-## Project structure
-```
-lib/
-  core/utils/          # colors, styles, theme, routes, validators, API constants
-  features/
-    auth/              # login, register, auth models
-    commerce/          # repo, models, cubits, home, categories, products, cart
-    common/            # shared widgets (buttons, text fields, loading, error)
-    splash/
-```
+A few resources to get you started if this is your first Flutter project:
 
-## Run
-```bash
-flutter pub get
-flutter run
-```
+- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
+- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.
